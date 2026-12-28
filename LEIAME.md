@@ -1,6 +1,6 @@
-# Forca e Pokémon do dia
+# Desafios do dia
 
-Uma palavra e um Pokémon novos por dia, com nome, sequência de dias e placar.
+Forca, Pokémon, música e artista novos por dia, com nome, sequência de dias e placar.
 
 ## Publicar
 
@@ -40,12 +40,15 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 | Palavras e categorias | `public/palavras.js` |
 | Pontos, pétalas, palpite inteiro | começo de `public/regras.js` |
 | Pokémon: tentativas, silhueta e gerações sorteadas | começo de `public/pokemon.js` |
+| Artistas e músicas | `public/musicas.js` |
+| Música: tentativas e dicas | começo de `public/musica.js` |
+| Aviso de novidades (texto e data final) | `public/novidades.js` |
 | Cores e textos | `public/index.html` |
 
 ## Como funciona
 
 - O dia vira à meia-noite de Brasília.
-- A sequência aumenta quando a pessoa termina a palavra ou o Pokémon do dia, ganhando ou perdendo. Se ela pular um dia, volta para o começo.
+- A sequência aumenta quando a pessoa termina pelo menos um dos desafios do dia, ganhando ou perdendo. Se ela pular um dia, volta para o começo.
 - O treino e o modo difícil não contam para o placar. No difícil, a palavra aparece sem categoria.
 - Os pontos entram no placar quando a partida termina. O placar da semana recomeça na segunda-feira.
 - No Pokémon, acertar de primeira vale 10 pontos, e cada erro tira 1. São 8 tentativas, e a silhueta aparece depois de 3 erros.
@@ -56,15 +59,15 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 
 ## Trazer o Stop de volta
 
-O Stop está em desuso, mas o código continua no projeto. Para ele voltar, troque a linha no começo de `public/regras.js` por:
-
-`export const JOGOS_ATIVOS = ["stop", "forca", "pokemon"];`
+O Stop está em desuso, mas o código continua no projeto. Para ele voltar, acrescente `"stop"` na lista `JOGOS_ATIVOS`, no começo de `public/regras.js`.
 
 ## Créditos
 
 Parte das palavras vem do léxico pt-br, de Fernando Serboncini, o mesmo usado pelo Termo. A licença MIT está em `LICENCA-lexico.txt`; mantenha esse arquivo no projeto.
 
 Os dados e as imagens dos Pokémon vêm da PokéAPI (https://pokeapi.co). Os dados estão copiados em `public/pokedex.js`, como a própria API pede. As imagens carregam do repositório dela no GitHub.
+
+As fotos dos artistas vêm da Wikipédia e aparecem só no fim da partida, com link para a página. O jogo de música não toca trechos porque as regras do Spotify, da Deezer e da Apple não permitem usar áudio em jogos.
 
 As fotos de gato vêm da https://api.getcat.dev. A fonte é a Fredoka, com licença livre em `public/fonts/LICENCA-fredoka.txt`.
 

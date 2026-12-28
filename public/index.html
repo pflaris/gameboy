@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Uma palavra e um Pokémon novos por dia. Jogue, mantenha sua sequência e suba no placar.">
+<meta name="description" content="Palavra, Pokémon, música e artista novos todo dia. Jogue, mantenha sua sequência e suba no placar.">
 <meta name="theme-color" content="#cfe8dc">
 <title>Forca e Pokémon do dia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-65 -65 130 130'><g fill='%23f3a9b8'><ellipse cy='-36' rx='17' ry='24'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(60)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(120)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(180)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(240)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(300)'/></g><circle r='19' fill='%23fbe3a6'/></svg>">
@@ -30,6 +30,12 @@
   .fogo.apagado svg { filter: grayscale(1); opacity: .45; }
   .topo .fogo { padding: 6px 12px 6px 9px; background: #fffaf5; border-radius: 99px; }
   .topo .fogo svg { width: 24px; height: 24px; }
+
+  /* Novidades */
+  .novidades { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 18px; padding: 16px 18px; background: #fdf0c4; border-radius: 16px; }
+  .novidades h2 { flex: 1 0 100%; margin: 0; font-size: 1.2rem; font-weight: 600; color: #a8506a; }
+  .novidades ul { flex: 1 1 240px; margin: 0; padding-left: 1.2em; line-height: 1.45; }
+  .novidades button { flex: none; margin-left: auto; padding: 9px 18px; }
 
   /* Foto redonda com a coroa de quem está em primeiro */
   #meu-avatar { flex: none; }
@@ -116,15 +122,49 @@
   .chute { padding: 12px 0; border-top: 1px solid #ece6f3; }
   .chute h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; font-size: 1.05rem; }
   .chute h2 img { width: 48px; height: 48px; }
-  .dicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+  .dicas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
   .dicas div { padding: 7px 4px; border-radius: 9px; }
   .dicas dt { font-size: .8rem; }
-  .dicas dd { margin: 0; font-size: .92rem; font-weight: 700; }
+  .dicas dd { margin: 0; font-size: .92rem; font-weight: 700; hyphens: auto; overflow-wrap: anywhere; }
   .igual { background: #bfe3d0; }
   .parcial { background: #fbe3a6; }
   .diferente { background: #f7c6c0; }
   .legenda { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; font-weight: 700; }
   .legenda span { padding: 3px 10px; border-radius: 8px; }
+
+  /* Música */
+  .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+  .tipos button { flex: none; padding: 7px 16px; border-radius: 99px; }
+  .tipos button[aria-pressed="true"] { background: #f8c1cc; }
+  select { padding: 7px 12px; font: inherit; color: inherit; background: #fff; border: 2px solid #b9a7d9; border-radius: 99px; }
+  select:focus-visible { outline: 3px solid #8f78bd; outline-offset: 2px; }
+  .disco {
+    position: relative; width: 170px; height: 170px; margin: 18px auto; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #6f6587 0 3px, #7b7194 3px 6px);
+    animation: girar 9s linear infinite;
+  }
+  .disco::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 8%, #ffffff30 13%, transparent 18% 58%, #ffffff30 63%, transparent 68%); }
+  .foto-disco { position: absolute; inset: 31%; display: grid; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, #fffaf5 0 11%, #f8c1cc 12%); }
+  .foto-disco img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .foto-disco:has(img) { inset: 9%; }
+  .disco.parado { animation: none; }
+  @keyframes girar { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { .disco { animation: none; } }
+  .pistas { display: grid; gap: 6px; margin: 0 0 14px; }
+  .pistas div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 14px; background: #efeaf9; border-radius: 10px; }
+  .pistas dt { flex: none; }
+  .pistas dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  #q-dicas div:nth-child(2):not(.fechada) dd { letter-spacing: .12em; }
+  .pistas .fechada { opacity: .65; }
+  .pistas .fechada dd { font-weight: 400; }
+  #q-resposta .nota { display: flex; justify-content: center; gap: 18px; }
+  #q-chutes .chute h2 { overflow-wrap: anywhere; }
+  .sugestoes button { min-height: 48px; }
+  .sugestoes small { display: block; font-weight: 400; }
+  @media (max-width: 480px) {
+    .abas { padding: 0 8px; gap: 4px; }
+    .abas button { padding: 12px 2px; font-size: .95rem; }
+  }
 
   /* Placar */
   .cartao { padding: 24px; background: #fffaf5; border-radius: 16px; text-align: center; }
@@ -152,12 +192,15 @@
     .jogo {
       display: grid; max-width: 1140px; column-gap: 24px;
       grid-template-columns: minmax(0, 1fr) 320px;
-      grid-template-areas: "topo topo" "abas ." "jogo placar";
+      grid-template-areas: "topo topo" "novidades novidades" "abas ." "jogo placar";
     }
     .topo { grid-area: topo; padding-bottom: 20px; }
     .ola { flex: none; max-width: 60%; font-size: 2rem; }
     .topo .avatar { width: 64px; height: 64px; }
     .topo #sair { margin-left: auto; }
+    .novidades { grid-area: novidades; }
+    .novidades ul { columns: 2; column-gap: 40px; }
+    .novidades li { break-inside: avoid; }
     .abas { grid-area: abas; }
     .abas button { flex: 0 1 170px; font-size: 1.1rem; }
     main { grid-area: jogo; }
@@ -174,13 +217,14 @@
     .corpo .categoria { margin-top: 8px; font-size: 1.4rem; }
     .corpo .retrato { height: 220px; margin: 0; }
     .corpo .retrato img { height: 220px; }
+    .corpo .disco { width: 200px; height: 200px; margin: 0; }
     .corpo .misterio { width: 190px; height: 190px; }
     .letra { flex-basis: 46px; height: 54px; line-height: 52px; font-size: 1.8rem; }
     .teclado { grid-template-columns: repeat(9, 1fr); }
     .chute { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; }
     .chute h2 { flex-direction: column; gap: 0; margin: 0; }
     .chute h2 img { width: 64px; height: 64px; }
-    .dicas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .dicas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .dicas dd { font-size: .86rem; }
   }
   @media (hover: hover) {
@@ -210,11 +254,18 @@
     <button id="sair" class="discreto">Sair</button>
   </header>
 
+  <section class="novidades" id="novidades" aria-labelledby="n-titulo" hidden>
+    <h2 id="n-titulo"></h2>
+    <ul id="n-itens"></ul>
+    <button id="n-fechar" class="principal">Entendi</button>
+  </section>
+
   <div class="abas" role="tablist">
     <!-- Stop em desuso: volta pela lista JOGOS_ATIVOS, no regras.js -->
     <button id="aba-stop" role="tab" aria-controls="painel-stop">Stop</button>
     <button id="aba-forca" role="tab" aria-controls="painel-forca">Forca</button>
     <button id="aba-pokemon" role="tab" aria-controls="painel-pokemon">Pokémon</button>
+    <button id="aba-musica" role="tab" aria-controls="painel-musica">Música</button>
     <button id="aba-placar" role="tab" aria-controls="painel-placar">Placar</button>
   </div>
 
@@ -228,7 +279,7 @@
     <!-- ENTRADA (aparece na palavra do dia para quem ainda não entrou) -->
     <section id="entrada" hidden>
       <h1>Quem está jogando?</h1>
-      <p class="nota">Tem uma palavra e um Pokémon novos por dia, iguais para todo mundo. Os dois valem pontos no placar.</p>
+      <p class="nota">Tem desafios novos todo dia, iguais para todo mundo. Todos valem pontos no placar.</p>
       <label for="nome">Seu nome no placar</label>
       <input id="nome" maxlength="16" autocomplete="nickname" enterkeyhint="next">
       <label for="codigo">Um código só seu</label>
@@ -324,6 +375,41 @@
       <div id="k-chutes"></div>
       <p class="nota">Dados e imagens da <a href="https://pokeapi.co">PokéAPI</a>. Projeto de fãs, sem ligação com a Nintendo ou a The Pokémon Company.</p>
     </section>
+
+    <!-- MÚSICA E ARTISTA -->
+    <section id="painel-musica" role="tabpanel" aria-labelledby="aba-musica" hidden>
+      <div class="tipos">
+        <button id="q-musica">Música</button>
+        <button id="q-artista">Artista</button>
+        <select id="q-genero" aria-label="Gênero musical"></select>
+      </div>
+      <h1 id="q-titulo"></h1>
+      <div class="placar">
+        <span>Pontos: <span id="q-pontos">0</span></span>
+        <span>Tentativas: <span id="q-restam"></span></span>
+      </div>
+      <div class="corpo">
+        <div class="disco" id="q-disco"><div class="foto-disco" id="q-foto"></div></div>
+        <div>
+          <dl class="pistas" id="q-dicas"></dl>
+          <div id="q-resposta" hidden>
+            <p class="categoria"><strong id="q-nome"></strong><br><span id="q-quem"></span></p>
+            <p class="nota"><a id="q-ouvir" target="_blank" rel="noopener">Ouvir no Spotify</a><a id="q-credito" target="_blank" rel="noopener" hidden>Foto: Wikipédia</a></p>
+          </div>
+          <div id="q-busca">
+            <input id="q-palpite" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+            <div class="sugestoes" id="q-sugestoes"></div>
+          </div>
+          <p id="m-musica" class="mensagem" aria-live="polite"></p>
+          <button id="q-proxima" class="principal largo" hidden></button>
+        </div>
+      </div>
+      <div class="nota" id="q-legenda">
+        <div class="legenda"><span class="igual">Igual ✓</span><span class="parcial">Quase ≈</span><span class="diferente">Não é</span></div>
+        A seta ↑ quer dizer que a resposta é mais recente ou maior, e ↓ mais antiga ou menor.
+      </div>
+      <div id="q-chutes"></div>
+    </section>
   </main>
 
   <!-- PLACAR: aba no celular, coluna fixa no computador -->
@@ -341,8 +427,11 @@
 
 <script type="module">
   import { DIFICEIS, PALAVRAS } from "./palavras.js";
+  import { NOVIDADES } from "./novidades.js";
   import { POKEDEX } from "./pokedex.js";
   import { SILHUETA_APOS, SORTEAVEIS, arte, miniatura } from "./pokemon.js";
+  import { DICA_APOS, INICIAIS_APOS } from "./musica.js";
+  import { ARTISTAS, GENEROS, MUSICAS } from "./musicas.js";
   import { JOGOS_ATIVOS, MAX_ERROS, criar, jogar, normalizar, visao } from "./regras.js";
 
   const el = id => document.getElementById(id);
@@ -355,8 +444,10 @@
     gravar: t => { try { t ? localStorage.setItem("stop-forca:token", t) : localStorage.removeItem("stop-forca:token"); } catch {} }
   };
 
-  const ABAS = ["stop", "forca", "pokemon", "placar"];
-  const PREFIXO = { stop: "s", forca: "f", pokemon: "k" };   // começo dos ids de cada jogo
+  const ABAS = ["stop", "forca", "pokemon", "musica", "placar"];
+  // Música e artista são dois jogos na mesma aba
+  const PAINEL = { stop: "stop", forca: "forca", pokemon: "pokemon", musica: "musica", artista: "musica", placar: "placar" };
+  const PREFIXO = { stop: "s", forca: "f", pokemon: "k", musica: "q", artista: "q" };   // começo dos ids de cada jogo
 
   const largo = matchMedia("(min-width: 960px)");   // o mesmo corte do CSS
 
@@ -452,6 +543,8 @@
     mostrarJogador(null);
   }
 
+  let enviando = false;   // Enter duas vezes não gasta duas tentativas
+
   // ===== JOGADAS (as do dia vão para o servidor; as do treino ficam aqui) =====
   let fila = Promise.resolve();   // uma jogada de cada vez, na ordem
   const agir = (acao, valor) => {
@@ -507,14 +600,17 @@
 
   function novoTreino(jogo) {
     const anterior = treinos[modo][jogo];
-    const lista = jogo === "pokemon" ? SORTEAVEIS : modo === "dificil" ? DIFICEIS : PALAVRAS;
+    const doGenero = x => !el("q-genero").value || x.genero === el("q-genero").value;
+    const lista = jogo === "pokemon" ? SORTEAVEIS
+      : jogo === "musica" ? MUSICAS.filter(doGenero) : jogo === "artista" ? ARTISTAS.filter(doGenero) : modo === "dificil" ? DIFICEIS : PALAVRAS;
     let sorteio;
     do sorteio = lista[Math.floor(Math.random() * lista.length)]; while (anterior && sorteio.palavra === anterior.palavra && sorteio.id === anterior.id);
     treinos[modo][jogo] = criar(jogo, sorteio, Date.now());
     mensagens[modo][jogo] = null;
     partidas[modo][jogo] = null;
     if (jogo === "forca") abrirCampo(false);
-    if (jogo === "pokemon") limparBusca();
+    if (jogo === "pokemon") buscaPokemon.limpar();
+    if (PAINEL[jogo] === "musica") buscaMusica.limpar();
     return agir("ver");
   }
 
@@ -522,7 +618,7 @@
   function desenhar() {
     const noPlacar = aba === "placar";
     for (const a of ABAS) {
-      el("aba-" + a).setAttribute("aria-selected", a === aba);
+      el("aba-" + a).setAttribute("aria-selected", a === PAINEL[aba]);
       el("aba-" + a).hidden = a !== "placar" && !JOGOS_ATIVOS.includes(a);
     }
     for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).setAttribute("aria-pressed", m === modo);
@@ -537,19 +633,19 @@
     el("entrada").hidden = !pedirNome;
     el("falha").hidden = noPlacar || pedirNome || Boolean(v) || modo !== "dia" || !falhaAoCarregar;
     texto("m-falha", falhaAoCarregar ?? "");
-    for (const jogo in PREFIXO) el("painel-" + jogo).hidden = pedirNome || aba !== jogo || !v;
+    for (const a of ABAS) if (a !== "placar") el("painel-" + a).hidden = pedirNome || PAINEL[aba] !== a || !v;
     if (!v || pedirNome) return;
 
     const nome = PREFIXO[aba];
-    mostrarMensagem(aba, mensagens[modo][aba] ?? mensagemInicial(v));
+    mostrarMensagem(PAINEL[aba], mensagens[modo][aba] ?? mensagemInicial(v));
     el(nome + "-proxima").hidden = !v.fim;
-    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino" : aba === "pokemon" ? "Próximo Pokémon" : "Próxima palavra");
+    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino" : { pokemon: "Próximo Pokémon", musica: "Próxima música", artista: "Próximo artista" }[aba] ?? "Próxima palavra");
     texto(nome + "-pontos", modo === "dia" ? v.pontos ?? 0 : pontosTreino[modo] + (v.fim ? 0 : v.pontos ?? 0));
-    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon })[aba](v);
+    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon, musica: desenharMusica, artista: desenharMusica })[aba](v);
   }
 
   function mensagemInicial(v) {
-    if (aba === "pokemon") {
+    if (PREFIXO[aba] === "k" || PREFIXO[aba] === "q") {
       if (!v.fim) return null;
       return { texto: `Você já jogou hoje: era ${v.resposta.nome}. Amanhã tem outro!`, classe: v.venceu ? "certo" : "" };
     }
@@ -669,6 +765,12 @@
     if (aberto) el("f-palpite").focus();
   }
 
+  const aoTeclarEnter = (campo, acao) => el(campo).addEventListener("keydown", evento => {
+    if (evento.key !== "Enter") return;
+    evento.preventDefault();   // evita que o mesmo Enter clique no próximo botão
+    if (!evento.repeat) acao();
+  });
+
   // ----- Pokémon -----
   function criarImagem(src, alt, classe = "") {
     const img = document.createElement("img");
@@ -702,14 +804,111 @@
       }
     }
 
-    // O palpite mais novo fica em cima
-    el("k-chutes").replaceChildren(...v.chutes.map(c => {
+    desenharChutes("k-chutes", v.chutes, c => criarImagem(miniatura(c.id), ""));
+  }
+  const buscaPokemon = criarBusca({
+    letra: "k", jogo: () => "pokemon", onde: "pokemon",
+    lista: () => POKEDEX,
+    desenhar: p => [criarImagem(miniatura(p.id), ""), p.nome],
+    vazio: "Digite o nome de um Pokémon.", naoAchei: "Não achei esse Pokémon. Confira o nome."
+  });
+
+  // ----- Música e artista (dividem a mesma tela) -----
+  for (const g of ["Todos os gêneros", ...GENEROS]) el("q-genero").add(new Option(g, g === "Todos os gêneros" ? "" : g));
+
+  const buscaMusica = criarBusca({
+    letra: "q", jogo: () => aba, onde: "musica",
+    lista: () => aba === "musica" ? MUSICAS : ARTISTAS,
+    desenhar: x => {
+      const nome = document.createElement("span");
+      nome.textContent = x.nome;
+      if (!x.artista) return [nome];
+      const quem = document.createElement("small");
+      quem.textContent = x.artista.nome;
+      nome.append(quem);
+      return [nome];
+    },
+    textoBusca: x => x.artista ? `${x.nome} ${x.artista.nome}` : x.nome,
+    vazio: "Digite um nome para procurar.", naoAchei: "Não está na lista do jogo. Tente outro nome."
+  });
+
+  function desenharMusica(v) {
+    const musica = aba === "musica";
+    texto("q-titulo", musica ? "QUE MÚSICA É?" : "QUEM CANTA?");
+    texto("q-restam", v.restam);
+    for (const t of ["musica", "artista"]) el("q-" + t).setAttribute("aria-pressed", t === aba);
+    el("q-genero").hidden = modo === "dia";
+    el("q-busca").hidden = v.fim;
+    el("q-legenda").hidden = v.chutes.length === 0;
+    el("q-palpite").placeholder = musica ? "Digite a música ou o artista" : "Digite o nome do artista";
+    el("q-palpite").setAttribute("aria-label", el("q-palpite").placeholder);
+
+    // As dicas vão abrindo conforme os erros
+    const dica = (campo, valor, falta) => {
+      const linha = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = campo;
+      dd.textContent = valor ?? `depois de ${falta} erros`;
+      if (valor === null) linha.className = "fechada";
+      linha.append(dt, dd);
+      return linha;
+    };
+    el("q-dicas").hidden = v.fim;
+    el("q-dicas").replaceChildren(
+      dica("Gênero", v.genero),
+      dica("Iniciais", v.iniciais, INICIAIS_APOS),
+      dica(musica ? "Quem canta" : "Uma música", v.dica, DICA_APOS));
+
+    const r = v.resposta;
+    el("q-resposta").hidden = !r;
+    el("q-disco").classList.toggle("parado", v.fim);
+    if (r) {
+      texto("q-nome", r.nome);
+      texto("q-quem", musica ? r.artista : v.genero);
+      el("q-ouvir").href = "https://open.spotify.com/search/" + encodeURIComponent(musica ? `${r.nome} ${r.artista}` : r.nome);
+    }
+    mostrarFoto(r?.artista ?? null);
+    desenharChutes("q-chutes", v.chutes);
+  }
+
+  // Foto do artista, só depois que a partida acaba (o endereço entregaria a resposta)
+  let fotoDe = null;
+  async function mostrarFoto(nome) {
+    if (nome === fotoDe) return;
+    fotoDe = nome;
+    el("q-foto").replaceChildren();
+    el("q-credito").hidden = true;
+    if (!nome) return;
+    const foto = await buscarFoto(ARTISTAS.find(a => a.nome === nome)).catch(() => null);
+    if (!foto || fotoDe !== nome) return;
+    el("q-foto").replaceChildren(criarImagem(foto.src, nome));
+    el("q-credito").href = foto.pagina;
+    el("q-credito").hidden = false;
+  }
+
+  async function buscarFoto(artista) {
+    const tipo = { Solo: "cantor música", Dupla: "dupla música", Grupo: "banda música" }[artista.formacao];
+    const resposta = await fetch("https://pt.wikipedia.org/w/api.php?" + new URLSearchParams({
+      action: "query", format: "json", origin: "*", generator: "search", gsrsearch: `${artista.nome} ${tipo}`, gsrlimit: 6,
+      prop: "pageimages|info|description", inprop: "url", pithumbsize: 400
+    }));
+    const paginas = Object.values((await resposta.json()).query?.pages ?? {}).sort((a, b) => a.index - b.index);
+    // Só aceita a página com o mesmo nome e que seja de alguém da música
+    const certa = paginas.find(p => p.thumbnail &&
+      simplificar(p.title.replace(/ \(.*\)$/, "")) === simplificar(artista.nome) &&
+      /cant|band|dupl|grup|m[uú]sic|rap|compos|samb|trio|dj/i.test(p.description ?? ""));
+    return certa ? { src: certa.thumbnail.source, pagina: certa.fullurl } : null;
+  }
+
+  // ----- Partes que Pokémon, música e artista usam juntas -----
+  // Um cartão por palpite, com o mais novo em cima
+  function desenharChutes(id, chutes, imagem) {
+    el(id).replaceChildren(...chutes.map(c => {
       const cartao = document.createElement("div");
       const titulo = document.createElement("h2");
       const dicas = document.createElement("dl");
       cartao.className = "chute";
       dicas.className = "dicas";
-      titulo.append(criarImagem(miniatura(c.id), ""), c.nome);
+      titulo.append(...(imagem ? [imagem(c)] : []), c.nome);
       for (const d of c.comparacao) {
         const caixa = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
         caixa.className = d.resultado;
@@ -724,51 +923,63 @@
     }).reverse());
   }
 
-  // Busca por nome, sem ligar para acento, ponto ou espaço ("mr mime", "nidoran f")
-  const simplificar = nome => normalizar(nome.replace("♀", "f").replace("♂", "m")).replace(/[^a-z0-9]/g, "");
-  const NOMES = POKEDEX.map(p => ({ ...p, busca: simplificar(p.nome) }));
-  let sugestoes = [], marcada = 0;
-
-  function sugerir() {
-    const busca = simplificar(el("k-palpite").value);
-    const usados = (partidas[modo].pokemon?.chutes ?? []).map(c => c.id);
-    const acha = busca ? NOMES.filter(p => p.busca.includes(busca) && !usados.includes(p.id)) : [];
-    const ordem = p => p.busca === busca ? 0 : p.busca.startsWith(busca) ? 1 : 2;
-    sugestoes = acha.sort((a, b) => ordem(a) - ordem(b) || a.id - b.id).slice(0, 5);
-    marcada = 0;
-    el("k-sugestoes").replaceChildren(...sugestoes.map(p => {
-      const botao = document.createElement("button");
-      botao.append(criarImagem(miniatura(p.id), ""), p.nome);
-      botao.addEventListener("click", () => chutarPokemon(p));
-      return botao;
-    }));
-    marcar(0);
-  }
-  function marcar(i) {
-    marcada = i;
-    [...el("k-sugestoes").children].forEach((b, n) => b.classList.toggle("marcada", n === i));
-  }
-  function limparBusca() {
-    el("k-palpite").value = "";
-    sugerir();
+  // Não liga para acento, ponto ou espaço ("mr mime", "nidoran f", "e o tchan")
+  function simplificar(nome) {
+    return normalizar(nome.replace("♀", "f").replace("♂", "m")).replace(/[^a-z0-9]/g, "");
   }
 
-  async function chutarPokemon(pokemon) {
-    if (enviando) return;
-    if (!pokemon) {
-      return mostrarMensagem("pokemon", { classe: "errado", texto:
-        el("k-palpite").value.trim() ? "Não achei esse Pokémon. Confira o nome." : "Digite o nome de um Pokémon." });
+  // Campo de busca com sugestões: setas escolhem, Enter ou toque envia
+  function criarBusca({ letra, jogo, onde, lista, desenhar, textoBusca = x => x.nome, vazio, naoAchei }) {
+    const campo = el(letra + "-palpite"), caixa = el(letra + "-sugestoes");
+    let sugestoes = [], marcada = 0;
+
+    const marcar = i => {
+      marcada = i;
+      [...caixa.children].forEach((b, n) => b.classList.toggle("marcada", n === i));
+    };
+    function sugerir() {
+      const busca = simplificar(campo.value);
+      const usados = (partidas[modo][jogo()]?.chutes ?? []).map(c => c.id);
+      const ordem = x => {
+        const nome = simplificar(x.nome);
+        return nome === busca ? 0 : nome.startsWith(busca) ? 1 : 2;
+      };
+      sugestoes = !busca ? [] : lista()
+        .filter(x => simplificar(textoBusca(x)).includes(busca) && !usados.includes(x.id))
+        .sort((a, b) => ordem(a) - ordem(b)).slice(0, 5);
+      caixa.replaceChildren(...sugestoes.map(x => {
+        const botao = document.createElement("button");
+        botao.append(...desenhar(x));
+        botao.addEventListener("click", () => chutar(x));
+        return botao;
+      }));
+      marcar(0);
     }
-    enviando = true;
-    const mensagem = await agir("palpite", String(pokemon.id));
-    enviando = false;
-    if (mensagem?.manter) return;
-    limparBusca();
-    if (!el("k-busca").hidden) el("k-palpite").focus();
+    const limpar = () => { campo.value = ""; sugerir(); };
+
+    async function chutar(x) {
+      if (enviando) return;
+      if (!x) return mostrarMensagem(onde, { classe: "errado", texto: campo.value.trim() ? naoAchei : vazio });
+      enviando = true;
+      const mensagem = await agir("palpite", String(x.id));
+      enviando = false;
+      if (mensagem?.manter) return;
+      limpar();
+      if (!el(letra + "-busca").hidden) campo.focus();
+    }
+
+    campo.addEventListener("input", () => { sugerir(); mostrarMensagem(onde, null); });
+    campo.addEventListener("keydown", evento => {
+      const passo = { ArrowDown: 1, ArrowUp: -1 }[evento.key];
+      if (!passo || !sugestoes.length) return;
+      evento.preventDefault();
+      marcar((marcada + passo + sugestoes.length) % sugestoes.length);
+    });
+    aoTeclarEnter(letra + "-palpite", () => chutar(sugestoes[marcada]));
+    return { limpar };
   }
 
   // ----- Palpites digitados (Stop e palpite inteiro da Forca) -----
-  let enviando = false;
   async function enviarPalpite(campo) {
     if (enviando) return;                   // Enter duas vezes não gasta duas tentativas
     enviando = true;
@@ -824,6 +1035,7 @@
   }
 
   // ===== NAVEGAÇÃO =====
+  let ultimaMusical = "musica";
   let saiuDoTreino = null;   // o relógio do treino pausa fora da aba Stop
 
   function irPara(novaAba, novoModo) {
@@ -840,7 +1052,8 @@
     }
     abrirCampo(false);
     el("s-palpite").value = "";
-    limparBusca();
+    buscaPokemon.limpar();
+    buscaMusica.limpar();
     el("f-caindo").replaceChildren();
 
     if (aba === "placar") { desenhar(); return carregarPlacar(); }
@@ -853,12 +1066,6 @@
     }
     desenhar();
   }
-
-  const aoTeclarEnter = (campo, acao) => el(campo).addEventListener("keydown", evento => {
-    if (evento.key !== "Enter") return;
-    evento.preventDefault();   // evita que o mesmo Enter clique no próximo botão
-    if (!evento.repeat) acao();
-  });
 
   async function entrar() {
     if (el("entrar").disabled) return;
@@ -879,7 +1086,12 @@
     el("entrar").disabled = false;
   }
 
-  for (const a of ABAS) el("aba-" + a).addEventListener("click", () => irPara(a, modo));
+  for (const a of ABAS) {
+    el("aba-" + a).addEventListener("click", () => irPara(a === "musica" ? ultimaMusical : a, modo));
+  }
+  for (const t of ["musica", "artista"]) el("q-" + t).addEventListener("click", () => { ultimaMusical = t; irPara(t, modo); });
+  el("q-genero").addEventListener("change", () => novoTreino(aba));
+  el("q-proxima").addEventListener("click", () => modo === "dia" ? irPara(aba, "livre") : novoTreino(aba));
   for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).addEventListener("click", () => irPara(aba, m));
   for (const p of ["semana", "geral"]) el("p-" + p).addEventListener("click", () => { periodo = p; carregarPlacar(); });
 
@@ -901,14 +1113,6 @@
   aoTeclarEnter("f-palpite", () => enviarPalpite("f-palpite"));
   el("f-proxima").addEventListener("click", () => modo === "dia" ? irPara("forca", "livre") : novoTreino("forca"));
 
-  el("k-palpite").addEventListener("input", () => { sugerir(); mostrarMensagem("pokemon", null); });
-  el("k-palpite").addEventListener("keydown", evento => {
-    const passo = { ArrowDown: 1, ArrowUp: -1 }[evento.key];
-    if (!passo || !sugestoes.length) return;
-    evento.preventDefault();
-    marcar((marcada + passo + sugestoes.length) % sugestoes.length);
-  });
-  aoTeclarEnter("k-palpite", () => chutarPokemon(sugestoes[marcada]));
   el("k-proxima").addEventListener("click", () => modo === "dia" ? irPara("pokemon", "livre") : novoTreino("pokemon"));
 
   // Teclado físico na Forca
@@ -925,6 +1129,28 @@
     if (modo === "dia" && token && aba !== "placar") agir("ver");
     atualizarPlacar();
   });
+
+  // ===== NOVIDADES (o texto e a data ficam no novidades.js) =====
+  function mostrarNovidades() {
+    const hoje = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(Date.now());
+    let vista = null;
+    try { vista = localStorage.getItem("stop-forca:novidades"); } catch {}
+    if (hoje > NOVIDADES.ate || vista === NOVIDADES.id) return;
+    texto("n-titulo", NOVIDADES.titulo);
+    el("n-itens").replaceChildren(...NOVIDADES.itens.map(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      return li;
+    }));
+    el("novidades").hidden = false;
+  }
+  el("n-fechar").addEventListener("click", () => {
+    el("novidades").hidden = true;
+    try { localStorage.setItem("stop-forca:novidades", NOVIDADES.id); } catch {}
+  });
+  mostrarNovidades();
 
   // Mudou de tamanho (girou o tablet, redimensionou a janela)
   largo.addEventListener("change", () => { irPara(aba, modo); atualizarPlacar(); });

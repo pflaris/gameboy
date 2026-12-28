@@ -3,22 +3,31 @@ import { redis, redisJunto } from "../lib/banco.js";
 import { Aviso, hoje, lerCorpo, lerToken, ontem, resumo, rota, segundaDaSemana } from "../lib/comum.js";
 import { sortearGato } from "../lib/gato.js";
 import { pintarSilhueta } from "../lib/silhueta.js";
+import { ARTISTAS, MUSICAS } from "../public/musicas.js";
 import { PALAVRAS } from "../public/palavras.js";
 import { SORTEAVEIS, arte } from "../public/pokemon.js";
 import { JOGOS_ATIVOS, criar, jogar, visao } from "../public/regras.js";
 
 const DIA = 24 * 3600;
 
-// Na primeira partida do dia, sorteia uma palavra (ou um Pokémon) que ainda não saiu
+const OPCOES = {
+  stop: PALAVRAS,
+  forca: PALAVRAS,
+  pokemon: SORTEAVEIS.map(({ id }) => ({ id })),
+  musica: MUSICAS.map(({ id, genero }) => ({ id, genero })),
+  artista: ARTISTAS.map(({ id, genero }) => ({ id, genero }))
+};
+const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
+
+// Na primeira partida do dia, sorteia uma opção que ainda não saiu
 async function sorteioDoDia(dia, jogo) {
   const chave = `palavra:${dia}:${jogo}`;
   const [pronto] = await redis(["GET", chave]);
   if (pronto) return JSON.parse(pronto);
 
-  const pokemon = jogo === "pokemon";
-  const opcoes = pokemon ? SORTEAVEIS.map(({ id }) => ({ id })) : PALAVRAS;
-  const marca = opcao => String(pokemon ? opcao.id : opcao.palavra);
-  const jaSairam = pokemon ? "usados:pokemon" : "usadas";
+  const opcoes = OPCOES[jogo];
+  const marca = opcao => String(opcao.id ?? opcao.palavra);
+  const jaSairam = opcoes === PALAVRAS ? "usadas" : `usados:${jogo}`;
 
   const [usadas] = await redis(["SMEMBERS", jaSairam]);
   let livres = opcoes.filter(o => !usadas.includes(marca(o)));
@@ -26,7 +35,9 @@ async function sorteioDoDia(dia, jogo) {
     await redis(["DEL", jaSairam]);
     livres = opcoes;
   }
-  const sorteio = livres[Math.floor(Math.random() * livres.length)];
+  // Na música, sorteia o gênero primeiro, para os que têm mais músicas não dominarem
+  const { genero } = sortear([...new Set(livres.map(o => o.genero))].map(g => ({ genero: g })));
+  const sorteio = sortear(livres.filter(o => o.genero === genero));
   // Se duas pessoas chegarem juntas, vale a primeira gravação
   const [, valendo] = await redis(
     ["SET", chave, JSON.stringify(sorteio), "NX", "EX", 3 * DIA], ["GET", chave]);
@@ -91,7 +102,7 @@ export const POST = rota(async request => {
 
     const jaTinhaAcabado = partida.fim;
     const antes = JSON.stringify(partida);
-    const mensagem = jogar(partida, acao, String(valor ?? "").slice(0, 30), agora);
+    const mensagem = jogar(partida, acao, String(valor ?? "").slice(0, 100), agora);
     const mudou = JSON.stringify(partida) !== antes || acao === "comecar";
     const gravarPartida = ["SET", chave, JSON.stringify(partida), "EX", 3 * DIA];
 
