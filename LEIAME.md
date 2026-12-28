@@ -1,6 +1,6 @@
 # Desafios do dia
 
-Forca, Pokémon, música e artista novos por dia, com nome, sequência de dias e placar.
+Forca, Pokémon, música, artista e kanji novos por dia, com nome, sequência de dias e placar.
 
 ## Publicar
 
@@ -62,19 +62,24 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 | Artistas e músicas | `public/musicas.js` |
 | Música: tentativas e dicas | começo de `public/musica.js` |
 | Personagens da aba +18 (só inventados) | planilha do Google, ou `lib/personagens.js` sem ela |
+| Recadinhos para algumas pessoas | `public/recados.js` |
 | Aviso de novidades (texto e data final) | `public/novidades.js` |
+| Kanjis, traduções e dicas | `public/kanjis.js` (o nível vai em `NIVEIS`, no fim) |
+| Kanji: tentativas, pontos e cores | começo de `public/kanji.js` |
 | Cidade da aba Clima | começo de `public/clima.js` |
+| Ordem e nomes dos cartões da tela inicial | lista `CARTOES`, em `public/index.html` |
 | Cores e textos | `public/index.html` |
 
 ## Como funciona
 
 - O dia vira à meia-noite de Brasília.
 - A sequência aumenta quando a pessoa termina pelo menos um dos desafios do dia, ganhando ou perdendo. Se ela pular um dia, volta para o começo.
+- No Kanji são 20 tentativas. Acertar de primeira vale 10 pontos, cada 2 erros tiram 1, e cada dica tira 2. Palavra que o jogo não conhece não gasta tentativa.
 - O treino e o modo difícil não contam para o placar. No difícil, a palavra aparece sem categoria.
 - Os pontos entram no placar quando a partida termina. O placar da semana recomeça na segunda-feira.
 - No Pokémon, acertar de primeira vale 10 pontos, e cada erro tira 1. São 8 tentativas, e a silhueta aparece depois de 3 erros.
 - Quem entra ganha uma foto de gato sorteada na api.getcat.dev, sempre a mesma. A Vercel reduz a foto para o tamanho do ícone.
-- No computador, o placar fica fixo à direita e se atualiza a cada minuto. No celular, ele é uma aba.
+- No computador, o placar fica fixo à direita e se atualiza a cada minuto. No celular, ele abre pelo botão de baixo.
 - A aba +18 não conta para o placar nem para a sequência.
 - As respostas do dia ficam no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
 - Quem esquecer o código não consegue recuperar o nome sozinho. Para liberar o nome, apague a chave `jogador:nome` (em minúsculas e sem acento) no painel da Upstash. A sequência se perde, mas os pontos ficam.
@@ -88,6 +93,8 @@ Ela está em desuso e bloqueada: não aparece no site, e o servidor recusa códi
 O Stop está em desuso, mas o código continua no projeto. Para ele voltar, acrescente `"stop"` na lista `JOGOS_ATIVOS`, no começo de `public/regras.js`.
 
 ## Créditos
+
+A proximidade entre palavras da aba Kanji usa vetores da Explosion (CC BY-SA 4.0), e os detalhes dos kanjis vêm da kanjiapi.dev. Mantenha o `LICENCA-vetores.txt` no projeto.
 
 Parte das palavras vem do léxico pt-br, de Fernando Serboncini, o mesmo usado pelo Termo. A licença MIT está em `LICENCA-lexico.txt`; mantenha esse arquivo no projeto.
 

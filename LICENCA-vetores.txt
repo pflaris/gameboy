@@ -1,0 +1,10 @@
+O arquivo public/vetores.js foi gerado a partir dos vetores de palavras do modelo
+pt_core_news_lg 3.8.0, da Explosion (https://spacy.io/models/pt), com licença
+CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br).
+
+Mudanças: foram escolhidas 12 mil palavras comuns, os 300 números de cada uma foram
+reduzidos a 64 e arredondados. Este arquivo gerado segue a mesma licença.
+
+Os níveis JLPT em public/kanjis.js vêm do mesmo levantamento de Jonathan Waller que a
+kanjiapi.dev usa. A kanjiapi.dev usa os arquivos EDICT e KANJIDIC, do Electronic
+Dictionary Research and Development Group (https://www.edrdg.org/edrdg/licence.html).

@@ -70,7 +70,7 @@ createServer(async (req, res) => {
       return res.setHeader("Content-Type", "application/json").end(JSON.stringify(lista));
     }
 
-    const api = url.pathname.match(/^\/api\/(entrar|jogar|placar|liberar)$/);
+    const api = url.pathname.match(/^\/api\/(entrar|jogar|placar|liberar|hoje)$/);
     if (api) {
       const modulo = await import(`./api/${api[1]}.js`);
       if (!modulo[req.method]) return res.writeHead(405).end();

@@ -15,12 +15,12 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; padding: 16px;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: flex-start; justify-content: center;
     background: #cfe8dc; color: #4a4453;
     font-family: system-ui, sans-serif;
   }
   .jogo { width: 100%; max-width: 460px; }
-  h1, h2, .ola, .abas, .opcoes, .pontos { font-family: Fredoka, system-ui, sans-serif; }
+  h1, h2, .ola, .nav, .cartoes b, .opcoes, .pontos { font-family: Fredoka, system-ui, sans-serif; }
   /* Cabeçalho */
   .topo { display: flex; align-items: center; gap: 12px; padding: 0 4px 16px; }
   .ola { flex: 1; min-width: 0; margin: 0; font-size: 1.45rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
@@ -30,6 +30,23 @@
   .fogo.apagado svg { filter: grayscale(1); opacity: .45; }
   .topo .fogo { padding: 6px 12px 6px 9px; background: #fffaf5; border-radius: 99px; }
   .topo .fogo svg { width: 24px; height: 24px; }
+
+  /* Recadinho */
+  .recado {
+    position: fixed; z-index: 10; top: 16px; left: 50%; display: flex; align-items: center; gap: 12px;
+    width: max-content; max-width: calc(100vw - 32px); padding: 12px 14px 12px 18px; border: 2px solid #f8c1cc; border-radius: 99px;
+    background: #fffaf5; box-shadow: 0 8px 28px #4a445333; font: 600 1.25rem Fredoka, system-ui, sans-serif;
+    transform: translateX(-50%); animation: chegar .5s cubic-bezier(.3, 1.500, .6, 1);
+  }
+  .recado svg { flex: none; width: 28px; height: 28px; animation: bater 1.1s ease-in-out infinite; }
+  .recado button.discreto { text-decoration: none; }
+  @media (max-width: 959px) {   /* no celular, fica em cima da barra de baixo */
+    .recado { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); animation-name: subir; }
+  }
+  @keyframes subir { from { transform: translate(-50%, 160px); } }
+  @keyframes chegar { from { transform: translate(-50%, -120px); } }
+  @keyframes bater { 50% { transform: scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { .recado, .recado svg { animation: none; } }
 
   /* Novidades */
   .novidades { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 18px; padding: 16px 18px; background: #fdf0c4; border-radius: 16px; }
@@ -49,9 +66,33 @@
   .avatar .coroa { position: absolute; top: -13px; left: -7px; width: 28px; height: 24px; transform: rotate(-18deg); }
   .topo .avatar { width: 52px; height: 52px; font-size: 1.3rem; }
 
-  .abas { display: flex; gap: 6px; padding: 0 16px; }
-  .abas button { border-radius: 12px 12px 0 0; background: #e2dbf5; }
-  .abas button[aria-selected="true"] { background: #fffaf5; color: #a8506a; }
+  /* Tela inicial */
+  .dia { margin: -10px 0 16px; }
+  .dia::first-letter { text-transform: uppercase; }
+  .progresso { height: 12px; margin: 0 auto 8px; max-width: 420px; overflow: hidden; border-radius: 99px; background: #eeeaf0; }
+  .progresso span { display: block; height: 100%; border-radius: 99px; background: #7fc3a1; transition: width .4s; }
+  .feitos { margin: 0 0 18px; font-weight: 600; }
+  .convite { margin: 0 0 18px; padding: 14px; border-radius: 14px; background: #fdf0c4; }
+  .convite p { margin: 0 0 10px; }
+  .cartoes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cartoes button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px 14px; border-radius: 16px; background: #efeaf9; font-weight: 400; }
+  .cartoes button.feito { background: #d5ecdf; }
+  .cartoes button.andamento { background: #fdf0c4; }
+  .cartoes b { font-size: 1.15rem; font-weight: 600; }
+  .cartoes .figura { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 2px; }
+  .cartoes .figura svg { width: 100%; height: 100%; }
+  .cartoes .figura span { color: #a8506a; font-size: 44px; line-height: 1; }
+  .cartoes small { font-size: .92rem; }
+  .cartoes .feito small { color: #2f6b52; font-weight: 700; }
+  .voltar { display: block; margin: -8px 0 10px -4px; }
+
+  /* Barra de baixo no celular */
+  .nav { position: fixed; z-index: 5; inset: auto 0 0; display: flex; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: #fffaf5; border-top: 1px solid #e2dbf5; }
+  .nav button { background: none; font-size: 1.05rem; }
+  .nav button[aria-current="page"] { background: #f8c1cc; }
+  body:has(input:focus) .nav { display: none; }   /* não disputa espaço com o teclado */
+  @media (max-width: 959px) { body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+
   main { padding: 24px; background: #fffaf5; border-radius: 16px; text-align: center; }
   h1 { margin: 0 0 16px; font-size: 2.2rem; color: #a8506a; }
 
@@ -134,8 +175,6 @@
 
   /* Música */
   .tipos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
-  .tipos button { flex: none; padding: 7px 16px; border-radius: 99px; }
-  .tipos button[aria-pressed="true"] { background: #f8c1cc; }
   select { padding: 7px 12px; font: inherit; color: inherit; background: #fff; border: 2px solid #b9a7d9; border-radius: 99px; }
   select:focus-visible { outline: 3px solid #8f78bd; outline-offset: 2px; }
   .disco {
@@ -166,13 +205,35 @@
   .rosto .avatar .coroa { top: -20px; left: -10px; width: 70px; height: 60px; }
   .avatar .foto img { width: 100%; height: 100%; }
   .sugestoes button > .avatar { width: 38px; height: 38px; }
-  @media (max-width: 480px) {
-    .abas button:not(#aba-pokemon) { flex: 1 1 auto; }
-    .abas { padding: 0 8px; gap: 4px; }
-    .abas button { padding: 12px 2px; font-size: .92rem; }
+  /* Kanji */
+  .kanji {
+    display: grid; place-items: center; width: 200px; height: 200px; margin: 16px auto; border-radius: 18px;
+    background: #efeaf9; color: #a8506a; line-height: 1;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", "MS PMincho", serif; font-size: 130px;
   }
-
-  @media (max-width: 370px) { .abas { padding: 0 4px; gap: 3px; } .abas button { padding: 12px 0; font-size: .82rem; } }
+  .kanji[data-tamanho="2"] { font-size: 84px; }
+  .kanji[data-tamanho="3"] { font-size: 58px; }
+  .leitura { margin: 0 0 8px; font-size: 1.5rem; }
+  .leitura span:last-child { font-size: 1.1rem; }
+  .etiquetas { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 14px; }
+  .etiquetas span, .etiquetas button { flex: none; padding: 5px 14px; border-radius: 99px; background: #efeaf9; font-size: .92rem; }
+  .etiquetas button { background: #f8c1cc; }
+  .dicas-kanji { margin: 0 0 12px; padding: 10px 14px 10px 34px; border-radius: 10px; background: #fdf0c4; text-align: left; line-height: 1.5; }
+  .chutes-kanji { margin: 0; padding: 0; list-style: none; }
+  .chutes-kanji li { display: grid; grid-template-columns: minmax(0, 8.5em) 1fr 3em; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; font-variant-numeric: tabular-nums; }
+  .chutes-kanji li.ultimo { background: #f4f0fb; font-weight: 700; }
+  .chutes-kanji li > span:first-child { overflow-wrap: anywhere; }
+  .chutes-kanji li > span:last-child { text-align: right; }
+  .barra { height: 14px; overflow: hidden; border-radius: 99px; background: #eeeaf0; }
+  .barra span { display: block; height: 100%; border-radius: 99px; }
+  .barra .igual { background: #7fc3a1; }
+  .barra .parcial { background: #f2c14e; }
+  .barra .diferente { background: #e99a90; }
+  .aprenda { margin: 8px 0 18px; padding: 16px; border-radius: 14px; background: #f4f0fb; }
+  .aprenda h2 { margin: 0 0 6px; font-size: 1.2rem; color: #a8506a; }
+  .aprenda p { margin: 0 0 10px; }
+  .aprenda dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; padding: 10px 4px; border-top: 1px solid #ddd3ee; text-align: left; }
+  .aprenda dd { margin: 0; font-weight: 700; text-align: right; }
 
   /* Clima */
   .clima-cidade { margin: -8px 0 14px; font-size: 1.1rem; font-weight: 600; }
@@ -224,11 +285,12 @@
   }
   /* Computador: o placar fica sempre visível à direita */
   @media (min-width: 960px) {
-    body { align-items: flex-start; padding: 28px 32px; }
+    body { padding: 28px 32px; }
+    .nav { display: none; }
     .jogo {
       display: grid; max-width: 1140px; column-gap: 24px;
       grid-template-columns: minmax(0, 1fr) 320px;
-      grid-template-areas: "topo topo" "novidades novidades" "abas ." "jogo placar";
+      grid-template-areas: "topo topo" "novidades novidades" "jogo placar";
     }
     .topo { grid-area: topo; padding-bottom: 20px; }
     .ola { flex: none; max-width: 60%; font-size: 2rem; }
@@ -237,8 +299,6 @@
     .novidades { grid-area: novidades; }
     .novidades ul { columns: 2; column-gap: 40px; }
     .novidades li { break-inside: avoid; }
-    .abas { grid-area: abas; }
-    .abas button { flex: 0 1 170px; font-size: 1.1rem; }
     main { grid-area: jogo; }
     #painel-placar { grid-area: placar; align-self: start; position: sticky; top: 24px; padding: 24px 18px; }
   }
@@ -246,6 +306,7 @@
 
   /* Quando o cartão do jogo tem espaço, a figura vai para o lado */
   @container (min-width: 600px) {
+    .cartoes { grid-template-columns: repeat(3, 1fr); }
     #modos { max-width: 420px; margin-inline: auto; }
     #entrada, #trava18, #s-jogo, #s-espera { max-width: 460px; margin-inline: auto; }
     .corpo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 12px; }
@@ -260,6 +321,7 @@
     .previsao li span:last-child { text-align: center; font-size: .85rem; }
     .previsao .icone { width: 48px; height: 48px; }
     .previsao .ceu { display: grid; place-content: center; min-height: 2.5em; line-height: 1.2; }
+    .corpo .kanji { margin: 0; }
     .corpo .misterio { width: 190px; height: 190px; }
     .letra { flex-basis: 46px; height: 54px; line-height: 52px; font-size: 1.8rem; }
     .teclado { grid-template-columns: repeat(9, 1fr); }
@@ -283,11 +345,41 @@
       <path fill="#f0936c" d="M12.500 1.500c.8 4-1.700 6.200-3.700 8.700C7.200 12.200 5 14 5 16.600a7 7 0 0 0 14 0c0-3.300-1.900-5.700-3.300-7.600-.2 1.500-.8 2.500-1.800 3.200.6-3.800.6-7.600-1.400-10.700z"/>
       <path fill="#fbdc8a" d="M12 22.500a3.500 3.500 0 0 1-3.500-3.500c0-2 1.800-3 2.800-5 1.600 1.300 4.200 2.800 4.200 5a3.500 3.500 0 0 1-3.500 3.500z"/>
     </symbol>
+    <symbol id="i-flor" viewBox="0 0 48 48">
+      <g fill="#f3a9b8"><ellipse cx="24" cy="11" rx="6.500" ry="9"/><ellipse cx="24" cy="11" rx="6.500" ry="9" transform="rotate(60 24 24)"/><ellipse cx="24" cy="11" rx="6.500" ry="9" transform="rotate(120 24 24)"/><ellipse cx="24" cy="11" rx="6.500" ry="9" transform="rotate(180 24 24)"/><ellipse cx="24" cy="11" rx="6.500" ry="9" transform="rotate(240 24 24)"/><ellipse cx="24" cy="11" rx="6.500" ry="9" transform="rotate(300 24 24)"/></g>
+      <circle cx="24" cy="24" r="7" fill="#f7cf5e"/>
+    </symbol>
+    <symbol id="i-pata" viewBox="0 0 48 48">
+      <g fill="#e58a5f"><ellipse cx="10" cy="22" rx="4.500" ry="6" transform="rotate(-25 10 22)"/><ellipse cx="19" cy="13" rx="4.800" ry="6.500" transform="rotate(-8 19 13)"/><ellipse cx="29.500" cy="13" rx="4.800" ry="6.500" transform="rotate(8 29.500 13)"/><ellipse cx="38" cy="22" rx="4.500" ry="6" transform="rotate(25 38 22)"/><path d="M24 23c6 0 12.500 7.500 12.500 13 0 4-3.200 5.500-6.500 5-2.500-.4-4-.8-6-.8s-3.500.4-6 .8c-3.300.5-6.500-1-6.500-5C11.500 30.500 18 23 24 23z"/></g>
+    </symbol>
+    <symbol id="i-nota" viewBox="0 0 48 48">
+      <path d="M18 35V11l20-4v24" fill="none" stroke="#8f78bd" stroke-width="4" stroke-linejoin="round"/><path d="M18 18l20-4" stroke="#8f78bd" stroke-width="4"/>
+      <ellipse cx="13" cy="36" rx="6.500" ry="5" fill="#8f78bd"/><ellipse cx="33" cy="32" rx="6.500" ry="5" fill="#8f78bd"/>
+    </symbol>
+    <symbol id="i-microfone" viewBox="0 0 48 48">
+      <path d="M27 23 12 41l-4-4 18-15z" fill="#6f6587" stroke="#6f6587" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="16" r="10.500" fill="#f3a9b8"/>
+      <path d="M25 9l14 14M22.500 14.500l11 11M31 6l10.500 10.500M39 9 25 23M42 15.500 32 26M33 5.500 22 16.500" stroke="#c4667d" stroke-width="1.500"/>
+    </symbol>
+    <symbol id="i-relogio" viewBox="0 0 48 48">
+      <circle cx="24" cy="26" r="16" fill="#fff" stroke="#a8506a" stroke-width="3.500"/><path d="M24 17v9l6 4M20 5h8" fill="none" stroke="#a8506a" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-cadeado" viewBox="0 0 48 48">
+      <path d="M15 22v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#6f6587" stroke-width="4"/><rect x="10" y="21" width="28" height="21" rx="5" fill="#f7cf5e"/><circle cx="24" cy="31" r="3" fill="#6f6587"/>
+    </symbol>
+    <symbol id="i-sol" viewBox="0 0 48 48">
+      <path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.500 10.500l3.500 3.500M34 34l3.500 3.500M10.500 37.500 14 34M34 14l3.500-3.500" stroke="#e0a526" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="9.500" fill="#f7cf5e" stroke="#e0a526" stroke-width="2"/>
+    </symbol>
     <symbol id="i-coroa" viewBox="0 0 28 24">
       <path fill="#f7cf5e" stroke="#a87c1c" stroke-width="1.500" stroke-linejoin="round" d="M5 20 2.500 7.500l6.500 4.500 5-9 5 9 6.500-4.500L23 20z"/>
       <circle cx="14" cy="15.500" r="1.800" fill="#e8859b"/>
     </symbol>
   </svg>
+
+  <div class="recado" id="recado" role="status" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8728c" d="M12 21S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 9 2C21 14.500 12 21 12 21z"/></svg>
+    <span id="recado-texto"></span>
+    <button id="recado-fechar" class="discreto" aria-label="Fechar recado">✕</button>
+  </div>
 
   <header class="topo" id="jogador" hidden>
     <span id="meu-avatar"></span>
@@ -302,25 +394,30 @@
     <button id="n-fechar" class="principal">Entendi</button>
   </section>
 
-  <div class="abas" role="tablist">
-    <!-- Stop em desuso: volta pela lista JOGOS_ATIVOS, no regras.js -->
-    <button id="aba-stop" role="tab" aria-controls="painel-stop">Stop</button>
-    <button id="aba-forca" role="tab" aria-controls="painel-forca">Forca</button>
-    <button id="aba-pokemon" role="tab" aria-controls="painel-pokemon">Pokémon</button>
-    <button id="aba-musica" role="tab" aria-controls="painel-musica">Música</button>
-    <button id="aba-mais18" role="tab" aria-controls="painel-mais18">+18</button>
-    <button id="aba-clima" role="tab" aria-controls="painel-clima">Clima</button>
-    <button id="aba-placar" role="tab" aria-controls="painel-placar">Placar</button>
-  </div>
-
   <main id="cartao">
+    <button id="voltar" class="discreto voltar">‹ Início</button>
     <div class="opcoes" id="modos">
       <button id="modo-dia">Do dia</button>
       <button id="modo-livre">Treino</button>
       <button id="modo-dificil">Difícil</button>
     </div>
 
-    <!-- ENTRADA (aparece na palavra do dia para quem ainda não entrou) -->
+    <!-- INÍCIO: um cartão por desafio -->
+    <section id="painel-inicio" hidden>
+      <h1>HOJE</h1>
+      <p class="dia" id="h-dia"></p>
+      <div class="convite" id="h-convite">
+        <p>Entre com seu nome para valer pontos e manter a sequência.</p>
+        <button id="h-entrar" class="principal largo">Entrar</button>
+      </div>
+      <div id="h-andamento">
+        <div class="progresso"><span id="h-barra"></span></div>
+        <p class="feitos" id="h-feitos" aria-live="polite"></p>
+      </div>
+      <div class="cartoes" id="h-cartoes"></div>
+    </section>
+
+    <!-- ENTRADA (aparece no desafio do dia para quem ainda não entrou) -->
     <section id="entrada" hidden>
       <h1>Quem está jogando?</h1>
       <p class="nota">Tem desafios novos todo dia, iguais para todo mundo. Todos valem pontos no placar.</p>
@@ -340,7 +437,7 @@
     </section>
 
     <!-- STOP -->
-    <section id="painel-stop" role="tabpanel" aria-labelledby="aba-stop" hidden>
+    <section id="painel-stop" hidden>
       <h1>STOP!</h1>
       <div id="s-espera">
         <p class="nota">Você vê a categoria e a primeira letra. Descubra a palavra em 45 segundos, com 5 tentativas.</p>
@@ -366,7 +463,7 @@
     </section>
 
     <!-- FORCA -->
-    <section id="painel-forca" role="tabpanel" aria-labelledby="aba-forca" hidden>
+    <section id="painel-forca" hidden>
       <h1>FORCA</h1>
       <div class="placar">
         <span>Pontos: <span id="f-pontos">0</span></span>
@@ -395,7 +492,7 @@
     </section>
 
     <!-- POKÉMON -->
-    <section id="painel-pokemon" role="tabpanel" aria-labelledby="aba-pokemon" hidden>
+    <section id="painel-pokemon" hidden>
       <h1>QUEM É?</h1>
       <div class="placar">
         <span>Pontos: <span id="k-pontos">0</span></span>
@@ -421,12 +518,8 @@
     </section>
 
     <!-- MÚSICA E ARTISTA -->
-    <section id="painel-musica" role="tabpanel" aria-labelledby="aba-musica" hidden>
-      <div class="tipos">
-        <button id="q-musica">Música</button>
-        <button id="q-artista">Artista</button>
-        <select id="q-genero" aria-label="Gênero musical"></select>
-      </div>
+    <section id="painel-musica" hidden>
+      <div class="tipos" id="q-filtro"><select id="q-genero" aria-label="Gênero musical"></select></div>
       <h1 id="q-titulo"></h1>
       <div class="placar">
         <span>Pontos: <span id="q-pontos">0</span></span>
@@ -455,6 +548,43 @@
       <div id="q-chutes"></div>
     </section>
 
+    <!-- KANJI -->
+    <section id="painel-kanji" hidden>
+      <div class="tipos" id="j-filtro"><select id="j-nivel" aria-label="Nível JLPT"></select></div>
+      <h1>O QUE SIGNIFICA?</h1>
+      <div class="placar">
+        <span>Valendo: <span id="j-valendo"></span></span>
+        <span>Pontos: <span id="j-pontos">0</span></span>
+        <span>Tentativas: <span id="j-restam"></span></span>
+      </div>
+      <div class="corpo">
+        <div class="kanji" id="j-kanji" lang="ja"></div>
+        <div>
+          <p class="leitura"><span id="j-leitura" lang="ja"></span> <span id="j-romaji"></span></p>
+          <p class="etiquetas"><span id="j-jlpt"></span><button id="j-ouvir">Ouvir</button></p>
+          <ol class="dicas-kanji" id="j-dicas" hidden></ol>
+          <div id="j-jogada">
+            <input id="j-palpite" aria-label="Significado em português" placeholder="Significado em português" maxlength="30" autocomplete="off" autocapitalize="off" enterkeyhint="send">
+            <div class="botoes">
+              <button id="j-desistir">Desistir</button>
+              <button id="j-dica">Dica (-<span id="j-custo"></span>)</button>
+              <button id="j-enviar" class="principal">Enviar</button>
+            </div>
+          </div>
+          <p id="m-kanji" class="mensagem" aria-live="polite"></p>
+          <button id="j-proxima" class="principal largo" hidden></button>
+        </div>
+      </div>
+      <div id="j-aprenda" class="aprenda" hidden>
+        <h2>Para guardar</h2>
+        <p id="j-tambem"></p>
+        <div id="j-fichas"></div>
+        <p class="nota"><a id="j-jisho" target="_blank" rel="noopener">Ver mais no dicionário Jisho</a></p>
+      </div>
+      <ol class="chutes-kanji" id="j-chutes"></ol>
+      <p class="nota">Detalhes dos kanjis: <a href="https://kanjiapi.dev" target="_blank" rel="noopener">kanjiapi.dev</a>. A proximidade é calculada por computador e às vezes surpreende.</p>
+    </section>
+
     <!-- +18: primeiro o código, depois o jogo -->
     <section id="trava18" hidden>
       <h1>SÓ COM CÓDIGO</h1>
@@ -464,7 +594,7 @@
       <div class="botoes"><button id="x-liberar" class="principal">Liberar</button></div>
       <p id="m-trava" class="mensagem" aria-live="polite"></p>
     </section>
-    <section id="painel-mais18" role="tabpanel" aria-labelledby="aba-mais18" hidden>
+    <section id="painel-mais18" hidden>
       <h1>QUEM É A FIGURA?</h1>
       <div class="placar">
         <span>Pontos: <span id="x-pontos">0</span></span>
@@ -490,7 +620,7 @@
     </section>
 
     <!-- CLIMA -->
-    <section id="painel-clima" role="tabpanel" aria-labelledby="aba-clima" hidden>
+    <section id="painel-clima" hidden>
       <h1>CLIMA</h1>
       <p class="clima-cidade" id="clima-cidade"></p>
       <div id="clima"></div>
@@ -498,7 +628,7 @@
     </section>
   </main>
 
-  <!-- PLACAR: aba no celular, coluna fixa no computador -->
+  <!-- PLACAR: tela própria no celular, coluna fixa no computador -->
   <aside id="painel-placar" class="cartao" aria-labelledby="t-placar" hidden>
     <h2 class="titulo" id="t-placar">PLACAR</h2>
     <div class="opcoes">
@@ -509,18 +639,26 @@
     <p id="m-placar" class="mensagem" aria-live="polite" hidden></p>
     <p class="nota">Só os desafios do dia valem pontos. O placar da semana recomeça toda segunda.</p>
   </aside>
+
+  <nav class="nav" aria-label="Principal">
+    <button id="nav-inicio">Início</button>
+    <button id="nav-placar">Placar</button>
+  </nav>
 </div>
 
 <script type="module">
   import { DIFICEIS, PALAVRAS } from "./palavras.js";
-  import { CIDADE, mostrarClima } from "./clima.js";
+  import { CIDADE, climaDeHoje, mostrarClima } from "./clima.js";
   import { NOVIDADES } from "./novidades.js";
+  import { RECADOS } from "./recados.js";
   import { POKEDEX } from "./pokedex.js";
   import { SILHUETA_APOS, SORTEAVEIS, arte, miniatura } from "./pokemon.js";
+  import { CUSTO_DICA as CUSTO_DICA_KANJI, definirProximidade } from "./kanji.js";
+  import { KANJIS } from "./kanjis.js";
   import * as Mais18 from "./mais18.js";
   import { DICA_APOS, INICIAIS_APOS } from "./musica.js";
   import { ARTISTAS, GENEROS, MUSICAS } from "./musicas.js";
-  import { JOGOS_ATIVOS, MAX_ERROS, criar, jogar, normalizar, visao } from "./regras.js";
+  import { JOGOS_ATIVOS, MAX_ERROS, SEM_PLACAR, criar, jogar, normalizar, visao } from "./regras.js";
 
   const el = id => document.getElementById(id);
   const texto = (id, valor) => el(id).textContent = valor;
@@ -532,15 +670,26 @@
     gravar: t => { try { t ? localStorage.setItem("stop-forca:token", t) : localStorage.removeItem("stop-forca:token"); } catch {} }
   };
 
-  const ABAS = ["stop", "forca", "pokemon", "musica", "mais18", "clima", "placar"];
-  // Música e artista são dois jogos na mesma aba
-  const PAINEL = { stop: "stop", forca: "forca", pokemon: "pokemon", musica: "musica", artista: "musica", mais18: "mais18", clima: "clima", placar: "placar" };
-  const PREFIXO = { stop: "s", forca: "f", pokemon: "k", musica: "q", artista: "q", mais18: "x" };   // começo dos ids de cada jogo
+  // Os cartões da tela inicial, na ordem. Jogos fora da lista JOGOS_ATIVOS não aparecem.
+  const CARTOES = [
+    { id: "stop", nome: "Stop", figura: "relogio" },
+    { id: "forca", nome: "Forca", figura: "flor" },
+    { id: "pokemon", nome: "Pokémon", figura: "pata" },
+    { id: "musica", nome: "Música", figura: "nota" },
+    { id: "artista", nome: "Artista", figura: "microfone" },
+    { id: "kanji", nome: "Kanji", letra: "漢" },
+    { id: "mais18", nome: "+18", figura: "cadeado" },
+    { id: "clima", nome: "Clima", figura: "sol" }
+  ].filter(c => c.id === "clima" || JOGOS_ATIVOS.includes(c.id));
+
+  // Qual seção mostra cada tela (música e artista dividem a mesma)
+  const PAINEL = { inicio: "inicio", stop: "stop", forca: "forca", pokemon: "pokemon", musica: "musica", artista: "musica", kanji: "kanji", mais18: "mais18", clima: "clima", placar: "placar" };
+  const PREFIXO = { stop: "s", forca: "f", pokemon: "k", musica: "q", artista: "q", kanji: "j", mais18: "x" };   // começo dos ids de cada jogo
 
   const largo = matchMedia("(min-width: 960px)");   // o mesmo corte do CSS
 
   let token = memoria.ler();
-  let aba = JOGOS_ATIVOS[0];
+  let aba = "inicio";                            // a tela aberta: um jogo, "clima", "placar" ou "inicio"
   let modo = "dia";                              // "dia", "livre" ou "dificil"
   const partidas = { dia: {}, livre: {}, dificil: {} };   // o que está na tela de cada jogo
   const mensagens = { dia: {}, livre: {}, dificil: {} };
@@ -572,8 +721,9 @@
 
   function mostrarJogador(j) {
     el("jogador").hidden = !j;
-    if (!j) return;
+    if (!j) { recadoDe = null; el("recado").hidden = true; return; }
     texto("meu-nome", j.nome);
+    mostrarRecado(j.nome);
     el("minha-sequencia").replaceChildren(criarFogo(j.sequencia, j.jogouHoje, true));
     if (gatoAtual !== j.nome + j.gato) {   // não recarrega a foto a cada jogada
       gatoAtual = j.nome + j.gato;
@@ -581,6 +731,24 @@
     }
   }
   let gatoAtual = null;
+
+  // Um recado por visita, na ordem da lista (veja recados.js)
+  let recadoDe = null;
+  function mostrarRecado(nome) {
+    if (recadoDe === nome) return;
+    recadoDe = nome;
+    const dono = Object.keys(RECADOS).find(n => normalizar(n) === normalizar(nome));
+    if (!dono) return;
+    let vez = Math.floor(Math.random() * RECADOS[dono].length);
+    try {
+      vez = Number(localStorage.getItem("stop-forca:recado") ?? 0) % RECADOS[dono].length;
+      localStorage.setItem("stop-forca:recado", vez + 1);
+    } catch {}
+    texto("recado-texto", RECADOS[dono][vez]);
+    el("recado").hidden = false;
+    setTimeout(() => el("recado").hidden = true, 8000);
+  }
+  el("recado-fechar").addEventListener("click", () => el("recado").hidden = true);
 
   function icone(nome, classe = "") {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -630,6 +798,7 @@
     mensagens.dia = {};
     personagens = [];
     partidas.livre.mais18 = treinos.livre.mais18 = undefined;
+    resumoDia = {};
     mostrarJogador(null);
   }
   let personagens = [];   // da aba +18; chega do servidor depois do código
@@ -657,7 +826,7 @@
         if (falha.sair) { esquecerJogador(); return desenhar(); }
         if (falha.travado) { personagens = []; return irPara("mais18", modo); }
         if (falha.virou) {
-          partidas.dia = {}; mensagens.dia = {}; dia = null;
+          partidas.dia = {}; mensagens.dia = {}; dia = null; resumoDia = {};
           await executar(jogo, m, "ver");
           mensagens.dia[jogo] = { texto: falha.erro };
           return desenhar();
@@ -667,9 +836,14 @@
         desenhar();
         return aviso;
       }
-      if (dia && dia !== resposta.dia) { partidas.dia = {}; mensagens.dia = {}; }
+      if (dia && dia !== resposta.dia) { partidas.dia = {}; mensagens.dia = {}; resumoDia = {}; }
       dia = resposta.dia;
       mostrarJogador(resposta.jogador);
+      if (!resposta.partida.esperando) {
+        const { fim, pontos, chutes, chutadas } = resposta.partida;
+        // Só abrir o jogo ainda não conta como começar
+        if (fim || chutes?.length || chutadas?.length || jogo === "stop") resumoDia[jogo] = { fim, pontos };
+      }
     }
     falhaAoCarregar = null;
     const antes = partidas[m][jogo];
@@ -691,9 +865,11 @@
   let falhaAoCarregar = null;
 
   function novoTreino(jogo) {
+    if (jogo === "kanji" && !vetoresProntos) return carregarVetores();
     const anterior = treinos[modo][jogo];
     const doGenero = x => !el("q-genero").value || x.genero === el("q-genero").value;
     const lista = jogo === "pokemon" ? SORTEAVEIS : jogo === "mais18" ? personagens
+      : jogo === "kanji" ? KANJIS.filter(k => !el("j-nivel").value || k.nivel === el("j-nivel").value)
       : jogo === "musica" ? MUSICAS.filter(doGenero) : jogo === "artista" ? ARTISTAS.filter(doGenero) : modo === "dificil" ? DIFICEIS : PALAVRAS;
     let sorteio;
     do sorteio = lista[Math.floor(Math.random() * lista.length)]; while (anterior && sorteio.palavra === anterior.palavra && sorteio.id === anterior.id);
@@ -710,37 +886,111 @@
   // ===== TELA =====
   function desenhar() {
     const noPlacar = aba === "placar";
-    const semJogo = noPlacar || aba === "clima";   // abas só para olhar
-    for (const a of ABAS) {
-      el("aba-" + a).setAttribute("aria-selected", a === PAINEL[aba]);
-      el("aba-" + a).hidden = a !== "placar" && a !== "clima" && !JOGOS_ATIVOS.includes(a);
+    const semJogo = !PREFIXO[aba];   // início, clima e placar
+    for (const n of ["inicio", "placar"]) {
+      if (n === (noPlacar ? "placar" : "inicio")) el("nav-" + n).setAttribute("aria-current", "page");
+      else el("nav-" + n).removeAttribute("aria-current");
     }
     for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).setAttribute("aria-pressed", m === modo);
     el("modo-dificil").hidden = aba !== "forca";   // o modo difícil é só da Forca
     el("modos").hidden = semJogo;
-    el("aba-placar").hidden = largo.matches;
     el("painel-placar").hidden = !noPlacar && !largo.matches;
     el("cartao").hidden = noPlacar;
 
     const v = semJogo ? null : partidas[modo][aba];
-    const pedirNome = !semJogo && (modo === "dia" || aba === "mais18") && !token;
+    const pedirNome = !token && (semJogo ? aba === "inicio" && querEntrar : modo === "dia" || aba === "mais18");
+    el("voltar").hidden = aba === "inicio" && !pedirNome;
     const travado = aba === "mais18" && !pedirNome && personagens.length === 0;
     el("trava18").hidden = !travado;
     el("entrada").hidden = !pedirNome;
-    el("falha").hidden = semJogo || pedirNome || travado || Boolean(v) || modo !== "dia" || !falhaAoCarregar;
+    el("falha").hidden = semJogo || pedirNome || travado || Boolean(v) || !falhaAoCarregar;
     texto("m-falha", falhaAoCarregar ?? "");
-    for (const a of ABAS) if (a !== "placar") el("painel-" + a).hidden = pedirNome || travado || PAINEL[aba] !== a || (!v && a !== "clima");
+    for (const p of new Set(Object.values(PAINEL))) {
+      if (p !== "placar") el("painel-" + p).hidden = pedirNome || travado || PAINEL[aba] !== p || (!v && !semJogo);
+    }
+    if (aba === "inicio") desenharInicio();
     if (!v || pedirNome || travado) return;
 
     const nome = PREFIXO[aba];
     mostrarMensagem(PAINEL[aba], mensagens[modo][aba] ?? mensagemInicial(v));
     el(nome + "-proxima").hidden = !v.fim;
-    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino" : { pokemon: "Próximo Pokémon", musica: "Próxima música", artista: "Próximo artista", mais18: "Próximo personagem" }[aba] ?? "Próxima palavra");
+    texto(nome + "-proxima", modo === "dia" ? textoSeguir() : { pokemon: "Próximo Pokémon", musica: "Próxima música", artista: "Próximo artista", kanji: "Próximo kanji", mais18: "Próximo personagem" }[aba] ?? "Próxima palavra");
     texto(nome + "-pontos", modo === "dia" ? v.pontos ?? 0 : pontosTreino[modo] + (v.fim ? 0 : v.pontos ?? 0));
-    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon, musica: desenharMusica, artista: desenharMusica, mais18: desenharMais18 })[aba](v);
+    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon, musica: desenharMusica, artista: desenharMusica, kanji: desenharKanji, mais18: desenharMais18 })[aba](v);
   }
 
+  // ----- Tela inicial -----
+  let resumoDia = {};        // { forca: { fim, pontos }, ... }
+  let querEntrar = false;    // clicou em "Entrar" na tela inicial
+  let climaHoje = null;
+  const contam = CARTOES.filter(c => c.id !== "clima" && !SEM_PLACAR.includes(c.id));
+
+  async function carregarHoje() {
+    if (aba === "inicio" && !climaHoje) {
+      climaDeHoje().then(c => { climaHoje = c; if (aba === "inicio") desenharInicio(); }).catch(() => {});
+    }
+    if (!token) return;
+    try {
+      const r = await chamar("hoje");
+      if (dia && dia !== r.dia) { partidas.dia = {}; mensagens.dia = {}; }
+      dia = r.dia;
+      resumoDia = r.jogos;
+      mostrarJogador(r.jogador);
+    } catch (falha) {
+      if (falha.sair) esquecerJogador();
+      else console.error("hoje", falha.erro);   // os cartões continuam funcionando
+    }
+    desenhar();
+  }
+
+  function desenharInicio() {
+    texto("h-dia", new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }));
+    el("h-convite").hidden = Boolean(token);
+    el("h-andamento").hidden = !token;
+    const feitos = contam.filter(c => resumoDia[c.id]?.fim).length;
+    el("h-barra").style.width = 100 * feitos / contam.length + "%";
+    texto("h-feitos", feitos === contam.length ? "Tudo feito por hoje! Amanhã tem mais." : `${feitos} de ${contam.length} desafios feitos`);
+
+    if (!el("h-cartoes").childElementCount) {
+      for (const c of CARTOES) {
+        const botao = document.createElement("button"), figura = document.createElement("span");
+        const nome = document.createElement("b"), estado = document.createElement("small");
+        botao.id = "ir-" + c.id;
+        figura.className = "figura";
+        if (c.letra) {
+          const letra = document.createElement("span");
+          letra.textContent = c.letra;
+          letra.lang = "ja";
+          letra.setAttribute("aria-hidden", "true");
+          figura.append(letra);
+        } else figura.append(icone(c.figura));
+        nome.textContent = c.nome;
+        botao.append(figura, nome, estado);
+        botao.addEventListener("click", () => irPara(c.id, "dia"));
+        el("h-cartoes").append(botao);
+      }
+    }
+    for (const c of CARTOES) {
+      const botao = el("ir-" + c.id), r = resumoDia[c.id];
+      botao.className = r?.fim ? "feito" : r ? "andamento" : "";
+      botao.querySelector("small").textContent = c.id === "clima" ? climaHoje?.texto ?? "Ver previsão"
+        : r?.fim ? `✓ ${plural(r.pontos, "ponto", "pontos")}` : r ? "Continuar" : "Jogar";
+    }
+    if (climaHoje?.icone) {
+      el("ir-clima").querySelector(".figura").replaceChildren(climaHoje.icone);
+    }
+  }
+
+  // No fim de um desafio do dia, o botão leva para o próximo que falta
+  const proximoDesafio = () => contam.find(c => c.id !== aba && !resumoDia[c.id]?.fim);
+  const textoSeguir = () => proximoDesafio() ? `Próximo desafio: ${proximoDesafio().nome}` : "Ver o resumo do dia";
+  const seguir = () => irPara(proximoDesafio()?.id ?? "inicio", "dia");
+
   function mensagemInicial(v) {
+    if (aba === "kanji") {
+      return v.fim ? { texto: `Você já jogou hoje: ${v.kanji} significa ${v.resposta.nome}. Amanhã tem outro!`, classe: v.venceu ? "certo" : "" }
+        : { texto: "Chute à vontade: a barra mostra se você está perto." };
+    }
     if ("kqx".includes(PREFIXO[aba])) {
       if (!v.fim) return null;
       return { texto: `Você já jogou hoje: era ${v.resposta.nome}. Amanhã tem outro!`, classe: v.venceu ? "certo" : "" };
@@ -932,8 +1182,7 @@
     const musica = aba === "musica";
     texto("q-titulo", musica ? "QUE MÚSICA É?" : "QUEM CANTA?");
     texto("q-restam", v.restam);
-    for (const t of ["musica", "artista"]) el("q-" + t).setAttribute("aria-pressed", t === aba);
-    el("q-genero").hidden = modo === "dia";
+    el("q-filtro").hidden = modo === "dia";
     el("q-busca").hidden = v.fim;
     el("q-legenda").hidden = v.chutes.length === 0;
     el("q-palpite").placeholder = musica ? "Digite a música ou o artista" : "Digite o nome do artista";
@@ -986,6 +1235,113 @@
       /cant|band|dupl|grup|m[uú]sic|rap|compos|samb|trio|dj/i.test(p.description ?? ""));
     return certa ? { src: certa.thumbnail.source, pagina: certa.fullurl } : null;
   }
+
+  // ----- Kanji -----
+  // O mapa de significados tem 1 MB: só é baixado por quem abre o treino
+  // (no kanji do dia, quem mede é o servidor)
+  let vetoresProntos = false;
+  async function carregarVetores() {
+    texto("m-falha", "");
+    try {
+      const { proximidade } = await import("./proximidade.js");
+      definirProximidade(proximidade);
+      vetoresProntos = true;
+      falhaAoCarregar = null;
+    } catch {
+      falhaAoCarregar = "Não deu para carregar o treino. Confira a internet e tente de novo.";
+    }
+    if (aba !== "kanji" || modo === "dia") return;
+    return vetoresProntos ? novoTreino("kanji") : desenhar();
+  }
+
+  for (const n of ["", ...new Set(KANJIS.map(k => k.nivel))].sort().reverse()) {
+    if (n) el("j-nivel").add(new Option(n, n)); else el("j-nivel").prepend(new Option("Todos os níveis", ""));
+  }
+  el("j-nivel").value = "";
+
+  function desenharKanji(v) {
+    texto("j-valendo", v.valendo);
+    texto("j-restam", v.restam);
+    texto("j-kanji", v.kanji);
+    el("j-kanji").dataset.tamanho = [...v.kanji].length;
+    texto("j-leitura", v.leitura);
+    texto("j-romaji", v.romaji);
+    texto("j-jlpt", `JLPT ${v.nivel}`);
+    el("j-filtro").hidden = modo === "dia";
+    el("j-ouvir").hidden = !("speechSynthesis" in window);
+    el("j-jogada").hidden = v.fim;
+    el("j-dica").disabled = !v.podeDica;
+    el("j-dicas").hidden = v.dicas.length === 0;
+    el("j-dicas").replaceChildren(...v.dicas.map(d => {
+      const li = document.createElement("li");
+      li.textContent = d;
+      return li;
+    }));
+    el("j-chutes").replaceChildren(...v.chutes.map(c => {
+      const li = document.createElement("li"), nome = document.createElement("span");
+      const barra = document.createElement("span"), cheia = document.createElement("span"), numero = document.createElement("span");
+      li.className = c.ultimo ? "ultimo" : "";
+      nome.textContent = c.palavra;
+      barra.className = "barra";
+      cheia.className = c.cor;
+      cheia.style.width = c.perto + "%";
+      numero.textContent = c.perto + "%";
+      barra.append(cheia);
+      li.append(nome, barra, numero);
+      return li;
+    }));
+    mostrarAprenda(v.fim ? v : null);
+  }
+
+  // Depois da partida, mostra o que a kanjiapi.dev sabe sobre cada kanji
+  let aprendendo = null;
+  async function mostrarAprenda(v) {
+    if (aprendendo === (v?.kanji ?? null)) return;
+    aprendendo = v?.kanji ?? null;
+    el("j-aprenda").hidden = true;
+    if (!v) return;
+    texto("j-tambem", `${v.kanji} (${v.romaji}): ${[v.resposta.nome, ...v.resposta.outras].join(", ")}.`);
+    el("j-jisho").href = "https://jisho.org/search/" + encodeURIComponent(v.kanji);
+    const dados = await Promise.all([...v.kanji].map(k =>
+      fetch("https://kanjiapi.dev/v1/kanji/" + encodeURIComponent(k)).then(r => r.ok ? r.json() : null).catch(() => null)));
+    if (aprendendo !== v.kanji) return;
+    el("j-fichas").replaceChildren(...dados.filter(Boolean).map(d => {
+      const ficha = document.createElement("dl");
+      const linha = (campo, valor) => {
+        if (!valor) return;
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = campo;
+        dd.textContent = valor;
+        ficha.append(dt, dd);
+      };
+      linha("Kanji", d.kanji);
+      linha("Traços", d.stroke_count);
+      linha("Leitura japonesa (kun)", d.kun_readings.slice(0, 4).join("、"));
+      linha("Leitura chinesa (on)", d.on_readings.slice(0, 4).join("、"));
+      linha("Aprendido na escola", d.grade ? (d.grade <= 6 ? `${d.grade}º ano` : "depois do 6º ano") : "");
+      return ficha;
+    }));
+    el("j-aprenda").hidden = false;
+  }
+
+  el("j-ouvir").addEventListener("click", () => {
+    const vozes = speechSynthesis.getVoices();
+    const voz = vozes.find(x => x.lang.replace("_", "-").startsWith("ja"));
+    if (vozes.length && !voz) return mostrarMensagem("kanji", { texto: "Este aparelho não tem voz em japonês instalada." });
+    const fala = new SpeechSynthesisUtterance(el("j-leitura").textContent);
+    fala.lang = "ja-JP";
+    fala.rate = .8;
+    if (voz) fala.voice = voz;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(fala);
+  });
+  el("j-enviar").addEventListener("click", () => enviarPalpite("j-palpite"));
+  aoTeclarEnter("j-palpite", () => enviarPalpite("j-palpite"));
+  el("j-dica").addEventListener("click", () => agir("dica"));
+  el("j-desistir").addEventListener("click", () => agir("desistir"));
+  el("j-nivel").addEventListener("change", () => novoTreino("kanji"));
+  el("j-proxima").addEventListener("click", () => modo === "dia" ? seguir() : novoTreino("kanji"));
+  texto("j-custo", CUSTO_DICA_KANJI);
 
   // ----- Aba +18 -----
   const buscaMais18 = criarBusca({
@@ -1188,13 +1544,25 @@
   }
 
   // ===== NAVEGAÇÃO =====
-  let ultimaMusical = "musica";
   let saiuDoTreino = null;   // o relógio do treino pausa fora da aba Stop
+
+  // O endereço acompanha a tela (#forca), para o botão de voltar do celular funcionar
+  function telaDoEndereco() {
+    const id = location.hash.slice(1);
+    return id === "placar" || CARTOES.some(c => c.id === id) ? id : "inicio";
+  }
+  function guardarEndereco() {
+    if (telaDoEndereco() === aba) return;
+    try { history.pushState(null, "", aba === "inicio" ? location.pathname : "#" + aba); } catch {}
+    scrollTo(0, 0);
+  }
+  addEventListener("popstate", () => { querEntrar = false; irPara(telaDoEndereco(), modo); });
 
   function irPara(novaAba, novoModo) {
     const estava = aba === "stop" && modo === "livre";
-    aba = largo.matches && novaAba === "placar" ? JOGOS_ATIVOS[0] : novaAba;
-    modo = aba !== "forca" && aba !== "placar" && novoModo === "dificil" ? "livre" : novoModo;   // só a Forca tem difícil
+    aba = largo.matches && novaAba === "placar" ? "inicio" : novaAba;
+    guardarEndereco();
+    modo = !PREFIXO[aba] ? "dia" : aba !== "forca" && novoModo === "dificil" ? "livre" : novoModo;   // só a Forca tem difícil
     const esta = aba === "stop" && modo === "livre";
     if (estava && !esta) saiuDoTreino = Date.now();
     if (esta && saiuDoTreino && treinos.livre.stop) {
@@ -1204,13 +1572,14 @@
       saiuDoTreino = null;
     }
     abrirCampo(false);
-    el("s-palpite").value = "";
+    el("s-palpite").value = el("j-palpite").value = "";
     buscaPokemon.limpar();
     buscaMusica.limpar();
     buscaMais18.limpar();
     el("f-caindo").replaceChildren();
 
     if (aba === "placar") { desenhar(); return carregarPlacar(); }
+    if (aba === "inicio") { desenhar(); return carregarHoje(); }
     if (aba === "clima") { desenhar(); return mostrarClima(el("clima")); }
     if (aba === "mais18" && personagens.length === 0) {
       desenhar();
@@ -1237,7 +1606,9 @@
       el("codigo").value = "";
       mostrarMensagem("entrada", null);
       mostrarJogador(dados.jogador);
+      querEntrar = false;
       irPara(aba, modo);
+      if (aba !== "inicio") carregarHoje();   // para saber qual é o próximo desafio
       atualizarPlacar();
     } catch (falha) {
       mostrarMensagem("entrada", { texto: falha.erro ?? "Algo deu errado. Tente de novo.", classe: "errado" });
@@ -1245,12 +1616,13 @@
     el("entrar").disabled = false;
   }
 
-  for (const a of ABAS) {
-    el("aba-" + a).addEventListener("click", () => irPara(a === "musica" ? ultimaMusical : a, modo));
-  }
-  for (const t of ["musica", "artista"]) el("q-" + t).addEventListener("click", () => { ultimaMusical = t; irPara(t, modo); });
+  const irParaInicio = () => { querEntrar = false; irPara("inicio", "dia"); };
+  el("voltar").addEventListener("click", irParaInicio);
+  el("nav-inicio").addEventListener("click", irParaInicio);
+  el("nav-placar").addEventListener("click", () => irPara("placar", "dia"));
+  el("h-entrar").addEventListener("click", () => { querEntrar = true; desenhar(); el("nome").focus(); });
   el("q-genero").addEventListener("change", () => novoTreino(aba));
-  el("q-proxima").addEventListener("click", () => modo === "dia" ? irPara(aba, "livre") : novoTreino(aba));
+  el("q-proxima").addEventListener("click", () => modo === "dia" ? seguir() : novoTreino(aba));
   for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).addEventListener("click", () => irPara(aba, m));
   for (const p of ["semana", "geral"]) el("p-" + p).addEventListener("click", () => { periodo = p; carregarPlacar(); });
 
@@ -1258,24 +1630,24 @@
   aoTeclarEnter("nome", () => el("codigo").focus());
   aoTeclarEnter("codigo", entrar);
   el("sair").addEventListener("click", () => { esquecerJogador(); irPara(aba, modo); atualizarPlacar(); });
-  el("de-novo").addEventListener("click", () => agir("ver"));
+  el("de-novo").addEventListener("click", () => irPara(aba, modo));
 
   el("s-comecar").addEventListener("click", comecarStop);
   el("s-enviar").addEventListener("click", () => enviarPalpite("s-palpite"));
   el("s-dica").addEventListener("click", () => { agir("dica"); el("s-palpite").focus(); });
   aoTeclarEnter("s-palpite", () => enviarPalpite("s-palpite"));
-  el("s-proxima").addEventListener("click", () => modo === "dia" ? irPara("stop", "livre") : comecarStop());
+  el("s-proxima").addEventListener("click", () => modo === "dia" ? seguir() : comecarStop());
 
   el("f-abrir").addEventListener("click", () => abrirCampo(true));
   el("f-voltar").addEventListener("click", () => abrirCampo(false));
   el("f-enviar").addEventListener("click", () => enviarPalpite("f-palpite"));
   aoTeclarEnter("f-palpite", () => enviarPalpite("f-palpite"));
-  el("f-proxima").addEventListener("click", () => modo === "dia" ? irPara("forca", "livre") : novoTreino("forca"));
+  el("f-proxima").addEventListener("click", () => modo === "dia" ? seguir() : novoTreino("forca"));
 
-  el("x-proxima").addEventListener("click", () => modo === "dia" ? irPara("mais18", "livre") : novoTreino("mais18"));
+  el("x-proxima").addEventListener("click", () => modo === "dia" ? seguir() : novoTreino("mais18"));
   el("x-liberar").addEventListener("click", tentarCodigo);
   aoTeclarEnter("x-codigo", tentarCodigo);
-  el("k-proxima").addEventListener("click", () => modo === "dia" ? irPara("pokemon", "livre") : novoTreino("pokemon"));
+  el("k-proxima").addEventListener("click", () => modo === "dia" ? seguir() : novoTreino("pokemon"));
 
   // Teclado físico na Forca
   document.addEventListener("keydown", evento => {
@@ -1290,6 +1662,7 @@
     if (document.hidden) return;
     const travado = aba === "mais18" && personagens.length === 0;
     if (modo === "dia" && token && PREFIXO[aba] && !travado) agir("ver");
+    if (aba === "inicio") carregarHoje();
     atualizarPlacar();
   });
 
@@ -1319,7 +1692,8 @@
   // Mudou de tamanho (girou o tablet, redimensionou a janela)
   largo.addEventListener("change", () => { irPara(aba, modo); atualizarPlacar(); });
 
-  irPara(aba, "dia");
+  irPara(telaDoEndereco(), "dia");
+  if (token && aba !== "inicio") carregarHoje();
   atualizarPlacar();
 </script>
 </body>

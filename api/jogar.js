@@ -7,17 +7,22 @@ import { pintarSilhueta } from "../lib/silhueta.js";
 import { ARTISTAS, MUSICAS } from "../public/musicas.js";
 import { PALAVRAS } from "../public/palavras.js";
 import { SORTEAVEIS, arte } from "../public/pokemon.js";
+import { definirProximidade } from "../public/kanji.js";
+import { KANJIS } from "../public/kanjis.js";
+import { proximidade } from "../public/proximidade.js";
 import { definirPersonagens } from "../public/mais18.js";
 import { JOGOS_ATIVOS, SEM_PLACAR, criar, jogar, visao } from "../public/regras.js";
 
 const DIA = 24 * 3600;
+definirProximidade(proximidade);
 
 const OPCOES = {
   stop: PALAVRAS,
   forca: PALAVRAS,
   pokemon: SORTEAVEIS.map(({ id }) => ({ id })),
   musica: MUSICAS.map(({ id, genero }) => ({ id, genero })),
-  artista: ARTISTAS.map(({ id, genero }) => ({ id, genero }))
+  artista: ARTISTAS.map(({ id, genero }) => ({ id, genero })),
+  kanji: KANJIS.map(({ id }) => ({ id }))
 };
 const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
 

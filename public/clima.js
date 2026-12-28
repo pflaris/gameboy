@@ -57,7 +57,10 @@ const anoAntes = dia => {
   return d.toISOString().slice(0, 10);
 };
 
-async function buscar() {
+let pedido = null;   // se a tela inicial e a aba pedirem juntas, busca uma vez só
+const buscar = () => pedido ??= buscarDias().finally(() => pedido = null);
+
+async function buscarDias() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
     if (salvo && Date.now() - salvo.quando < VALIDADE) return salvo.dias;
@@ -144,6 +147,19 @@ function desenharGrafico(dias, largura) {
   return g;
 }
 
+function desenharIcone(icone) {
+  const desenho = svg("svg", { viewBox: "0 0 48 48", fill: "none", "aria-hidden": "true", class: "icone" });
+  desenho.innerHTML = ICONES[icone] ?? "";
+  return desenho;
+}
+
+// Para o cartão da tela inicial
+export async function climaDeHoje() {
+  const d = (await buscar())[DIAS_ANTES];
+  const [nome, icone] = condicao(d.codigo);
+  return { texto: `${grau(d.max)} · ${nome}`, icone: desenharIcone(icone) };
+}
+
 const media = (dias, campo) => {
   const v = dias.map(d => d[campo]).filter(n => n != null);
   return v.length ? v.reduce((a, b) => a + b) / v.length : null;
@@ -179,8 +195,7 @@ function criarPrevisao(dias) {
   dias.slice(DIAS_ANTES).forEach((d, i) => {
     const li = criar("li"), numeros = criar("span", null, "graus");
     const [nome, icone] = condicao(d.codigo);
-    const desenho = svg("svg", { viewBox: "0 0 48 48", fill: "none", "aria-hidden": "true", class: "icone" });
-    desenho.innerHTML = ICONES[icone] ?? "";
+    const desenho = desenharIcone(icone);
     numeros.append(criar("strong", grau(d.max)), ` / ${grau(d.min)}`);
     li.append(criar("b", i === 0 ? "Hoje" : `${semana(d.dia)} ${curta(d.dia).slice(0, 2)}`), desenho, criar("span", nome, "ceu"),
       numeros, criar("span", d.chuva == null ? "" : `chuva ${d.chuva}%`));
