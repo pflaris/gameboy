@@ -55,7 +55,7 @@ const comandos = {
 process.env.KV_REST_API_URL = `http://localhost:${PORTA}/_banco`;
 process.env.KV_REST_API_TOKEN = "local";
 
-const TIPOS = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
+const TIPOS = { woff2: "font/woff2", html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
 
 createServer(async (req, res) => {
   try {
@@ -80,8 +80,13 @@ createServer(async (req, res) => {
       return res.end(await resposta.text());
     }
 
+    // Na Vercel, este endereço devolve a foto reduzida. Aqui vai a original.
+    if (url.pathname === "/_vercel/image") {
+      return res.writeHead(302, { Location: url.searchParams.get("url") }).end();
+    }
+
     const arquivo = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
-    if (!/^[\w-]+\.(html|js)$/.test(arquivo)) return res.writeHead(404).end("Não encontrado");
+    if (!/^(fonts\/)?[\w-]+\.(html|js|woff2)$/.test(arquivo)) return res.writeHead(404).end("Não encontrado");
     const conteudo = await readFile(new URL(`./public/${arquivo}`, import.meta.url));
     res.writeHead(200, { "Content-Type": TIPOS[arquivo.split(".").pop()] }).end(conteudo);
   } catch (erro) {

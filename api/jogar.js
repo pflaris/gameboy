@@ -1,6 +1,7 @@
 // Desafios do dia. A resposta fica só no servidor, que confere cada jogada.
 import { redis, redisJunto } from "../lib/banco.js";
 import { Aviso, hoje, lerCorpo, lerToken, ontem, resumo, rota, segundaDaSemana } from "../lib/comum.js";
+import { sortearGato } from "../lib/gato.js";
 import { pintarSilhueta } from "../lib/silhueta.js";
 import { PALAVRAS } from "../public/palavras.js";
 import { SORTEAVEIS, arte } from "../public/pokemon.js";
@@ -73,6 +74,10 @@ export const POST = rota(async request => {
     const chave = `partida:${dia}:${jogo}:${id}`;
     const [salva, dadosJogador] = await redis(["GET", chave], ["GET", `jogador:${id}`]);
     const jogador = JSON.parse(dadosJogador);
+    if (!jogador.gato && acao === "ver") {
+      jogador.gato = await sortearGato();
+      if (jogador.gato) await redis(["SET", `jogador:${id}`, JSON.stringify(jogador)]);
+    }
     const agora = Date.now();
 
     let partida = salva && JSON.parse(salva);

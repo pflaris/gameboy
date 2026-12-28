@@ -49,6 +49,8 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 - O treino e o modo difícil não contam para o placar. No difícil, a palavra aparece sem categoria.
 - Os pontos entram no placar quando a partida termina. O placar da semana recomeça na segunda-feira.
 - No Pokémon, acertar de primeira vale 10 pontos, e cada erro tira 1. São 8 tentativas, e a silhueta aparece depois de 3 erros.
+- Quem entra ganha uma foto de gato sorteada na api.getcat.dev, sempre a mesma. A Vercel reduz a foto para o tamanho do ícone.
+- No computador, o placar fica fixo à direita e se atualiza a cada minuto. No celular, ele é uma aba.
 - As respostas do dia ficam no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
 - Quem esquecer o código não consegue recuperar o nome sozinho. Para liberar o nome, apague a chave `jogador:nome` (em minúsculas e sem acento) no painel da Upstash. A sequência se perde, mas os pontos ficam.
 
@@ -63,6 +65,8 @@ O Stop está em desuso, mas o código continua no projeto. Para ele voltar, troq
 Parte das palavras vem do léxico pt-br, de Fernando Serboncini, o mesmo usado pelo Termo. A licença MIT está em `LICENCA-lexico.txt`; mantenha esse arquivo no projeto.
 
 Os dados e as imagens dos Pokémon vêm da PokéAPI (https://pokeapi.co). Os dados estão copiados em `public/pokedex.js`, como a própria API pede. As imagens carregam do repositório dela no GitHub.
+
+As fotos de gato vêm da https://api.getcat.dev. A fonte é a Fredoka, com licença livre em `public/fonts/LICENCA-fredoka.txt`.
 
 ## Testar no computador (opcional)
 

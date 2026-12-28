@@ -20,7 +20,7 @@ export const GET = rota(async request => {
   const linhas = ids.map((id, i) => {
     const jogador = JSON.parse(jogadores[i]);
     return {
-      nome: jogador.nome, pontos: Number(lista[i * 2 + 1]),
+      nome: jogador.nome, gato: jogador.gato ?? null, pontos: Number(lista[i * 2 + 1]),
       sequencia: sequenciaAtual(jogador, dia), eu: id === eu
     };
   });

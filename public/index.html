@@ -8,6 +8,10 @@
 <title>Forca e Pokémon do dia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-65 -65 130 130'><g fill='%23f3a9b8'><ellipse cy='-36' rx='17' ry='24'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(60)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(120)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(180)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(240)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(300)'/></g><circle r='19' fill='%23fbe3a6'/></svg>">
 <style>
+  @font-face {
+    font-family: Fredoka; font-weight: 300 700; font-display: swap;
+    src: url("fonts/fredoka.woff2") format("woff2");
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; padding: 16px;
@@ -16,8 +20,29 @@
     font-family: system-ui, sans-serif;
   }
   .jogo { width: 100%; max-width: 460px; }
-  .jogador { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 8px 14px; min-height: 40px; }
-  .jogador strong { overflow-wrap: anywhere; }
+  h1, h2, .ola, .abas, .opcoes, .pontos { font-family: Fredoka, system-ui, sans-serif; }
+  /* Cabeçalho */
+  .topo { display: flex; align-items: center; gap: 12px; padding: 0 4px 16px; }
+  .ola { flex: 1; min-width: 0; margin: 0; font-size: 1.45rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+  .ola strong { font-weight: 600; color: #a8506a; }
+  .fogo { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+  .fogo svg { width: 20px; height: 20px; }
+  .fogo.apagado svg { filter: grayscale(1); opacity: .45; }
+  .topo .fogo { padding: 6px 12px 6px 9px; background: #fffaf5; border-radius: 99px; }
+  .topo .fogo svg { width: 24px; height: 24px; }
+
+  /* Foto redonda com a coroa de quem está em primeiro */
+  #meu-avatar { flex: none; }
+  .avatar { display: block; position: relative; flex: none; width: 40px; height: 40px; }
+  .avatar .foto {
+    display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden;
+    border-radius: 50%; background: #e2dbf5; font-family: Fredoka, system-ui, sans-serif; font-weight: 600;
+  }
+  .avatar .foto * { grid-area: 1 / 1; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar .coroa { position: absolute; top: -13px; left: -7px; width: 28px; height: 24px; transform: rotate(-18deg); }
+  .topo .avatar { width: 52px; height: 52px; font-size: 1.3rem; }
+
   .abas { display: flex; gap: 6px; padding: 0 16px; }
   .abas button { border-radius: 12px 12px 0 0; background: #e2dbf5; }
   .abas button[aria-selected="true"] { background: #fffaf5; color: #a8506a; }
@@ -102,23 +127,88 @@
   .legenda span { padding: 3px 10px; border-radius: 8px; }
 
   /* Placar */
-  table { width: 100%; border-collapse: collapse; }
-  th { font-size: .9rem; font-weight: 600; }
-  th, td { padding: 9px 6px; text-align: right; font-variant-numeric: tabular-nums; }
-  th:nth-child(2), td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
-  tbody tr { border-top: 1px solid #ece6f3; }
-  tbody tr.eu { background: #fbe6ea; font-weight: 700; }
+  .cartao { padding: 24px; background: #fffaf5; border-radius: 16px; text-align: center; }
+  .cartao h2.titulo { margin: 0 0 16px; font-size: 1.9rem; color: #a8506a; }
+  .linhas { margin: 0; padding: 0; list-style: none; }
+  .linhas li { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 12px; }
+  .linhas li.eu { background: #fbe6ea; }
+  .linhas li.lider { padding-top: 16px; }
+  .linhas .posicao { flex: none; width: 1.4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .linhas .nome { flex: 1; min-width: 0; text-align: left; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+  .linhas .fogo { font-size: .92rem; }
+  .linhas .fogo svg { width: 17px; height: 17px; }
+  .linhas .pontos { flex: none; min-width: 3.4em; text-align: right; font-size: 1.1rem; font-weight: 600; }
+  .linhas small { font-size: .75em; font-weight: 500; }
+
+  /* ===== TELAS MAIORES ===== */
+  main { container-type: inline-size; }
+  @media (min-width: 600px) {
+    .jogo { max-width: 600px; }
+    main, .cartao { padding: 32px; }
+  }
+  /* Computador: o placar fica sempre visível à direita */
+  @media (min-width: 960px) {
+    body { align-items: flex-start; padding: 28px 32px; }
+    .jogo {
+      display: grid; max-width: 1140px; column-gap: 24px;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      grid-template-areas: "topo topo" "abas ." "jogo placar";
+    }
+    .topo { grid-area: topo; padding-bottom: 20px; }
+    .ola { flex: none; max-width: 60%; font-size: 2rem; }
+    .topo .avatar { width: 64px; height: 64px; }
+    .topo #sair { margin-left: auto; }
+    .abas { grid-area: abas; }
+    .abas button { flex: 0 1 170px; font-size: 1.1rem; }
+    main { grid-area: jogo; }
+    #painel-placar { grid-area: placar; align-self: start; position: sticky; top: 24px; padding: 24px 18px; }
+  }
+  @media (min-width: 1200px) { .jogo { grid-template-columns: minmax(0, 1fr) 360px; } }
+
+  /* Quando o cartão do jogo tem espaço, a figura vai para o lado */
+  @container (min-width: 600px) {
+    #modos { max-width: 420px; margin-inline: auto; }
+    #entrada, #s-jogo, #s-espera { max-width: 460px; margin-inline: auto; }
+    .corpo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 12px; }
+    .corpo .flor { width: 200px; height: 200px; margin: 0; }
+    .corpo .categoria { margin-top: 8px; font-size: 1.4rem; }
+    .corpo .retrato { height: 220px; margin: 0; }
+    .corpo .retrato img { height: 220px; }
+    .corpo .misterio { width: 190px; height: 190px; }
+    .letra { flex-basis: 46px; height: 54px; line-height: 52px; font-size: 1.8rem; }
+    .teclado { grid-template-columns: repeat(9, 1fr); }
+    .chute { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: center; }
+    .chute h2 { flex-direction: column; gap: 0; margin: 0; }
+    .chute h2 img { width: 64px; height: 64px; }
+    .dicas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .dicas dd { font-size: .86rem; }
+  }
+  @media (hover: hover) {
+    button:not(:disabled):hover { filter: brightness(.96); }
+  }
 
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div class="jogo">
-  <div class="jogador" id="jogador" hidden>
-    <span>Oi, <strong id="meu-nome"></strong>!</span>
+  <svg hidden>
+    <symbol id="i-fogo" viewBox="0 0 24 24">
+      <path fill="#f0936c" d="M12.500 1.500c.8 4-1.700 6.200-3.700 8.700C7.200 12.200 5 14 5 16.600a7 7 0 0 0 14 0c0-3.300-1.900-5.700-3.300-7.600-.2 1.500-.8 2.500-1.800 3.200.6-3.800.6-7.600-1.400-10.700z"/>
+      <path fill="#fbdc8a" d="M12 22.500a3.500 3.500 0 0 1-3.500-3.500c0-2 1.800-3 2.800-5 1.600 1.300 4.200 2.800 4.200 5a3.500 3.500 0 0 1-3.500 3.500z"/>
+    </symbol>
+    <symbol id="i-coroa" viewBox="0 0 28 24">
+      <path fill="#f7cf5e" stroke="#a87c1c" stroke-width="1.500" stroke-linejoin="round" d="M5 20 2.500 7.500l6.500 4.500 5-9 5 9 6.500-4.500L23 20z"/>
+      <circle cx="14" cy="15.500" r="1.800" fill="#e8859b"/>
+    </symbol>
+  </svg>
+
+  <header class="topo" id="jogador" hidden>
+    <span id="meu-avatar"></span>
+    <p class="ola">Olá, <strong id="meu-nome"></strong>!</p>
     <span id="minha-sequencia"></span>
     <button id="sair" class="discreto">Sair</button>
-  </div>
+  </header>
 
   <div class="abas" role="tablist">
     <!-- Stop em desuso: volta pela lista JOGOS_ATIVOS, no regras.js -->
@@ -128,7 +218,7 @@
     <button id="aba-placar" role="tab" aria-controls="painel-placar">Placar</button>
   </div>
 
-  <main>
+  <main id="cartao">
     <div class="opcoes" id="modos">
       <button id="modo-dia">Do dia</button>
       <button id="modo-livre">Treino</button>
@@ -187,7 +277,9 @@
         <span>Pontos: <span id="f-pontos">0</span></span>
         <span>Erros: <span id="f-erros"></span></span>
       </div>
+      <div class="corpo">
       <svg class="flor" id="f-flor" viewBox="-65 -65 130 130" aria-hidden="true"></svg>
+      <div>
       <p class="categoria"><strong id="f-categoria"></strong></p>
       <div class="letras" id="f-letras"></div>
       <div class="teclado" id="f-teclado"></div>
@@ -203,6 +295,8 @@
       </div>
       <p id="m-forca" class="mensagem" aria-live="polite"></p>
       <button id="f-proxima" class="principal largo" hidden></button>
+      </div>
+      </div>
     </section>
 
     <!-- POKÉMON -->
@@ -212,13 +306,17 @@
         <span>Pontos: <span id="k-pontos">0</span></span>
         <span>Tentativas: <span id="k-restam"></span></span>
       </div>
+      <div class="corpo">
       <div class="retrato" id="k-retrato"></div>
+      <div>
       <div id="k-busca">
         <input id="k-palpite" aria-label="Nome do Pokémon" placeholder="Digite o nome do Pokémon" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <div class="sugestoes" id="k-sugestoes"></div>
       </div>
       <p id="m-pokemon" class="mensagem" aria-live="polite"></p>
       <button id="k-proxima" class="principal largo" hidden></button>
+      </div>
+      </div>
       <div class="nota" id="k-legenda">
         <div class="legenda"><span class="igual">Igual ✓</span><span class="parcial">Quase ≈</span><span class="diferente">Não é</span></div>
         A seta ↑ quer dizer que o Pokémon certo tem mais, e ↓ que tem menos.
@@ -226,22 +324,19 @@
       <div id="k-chutes"></div>
       <p class="nota">Dados e imagens da <a href="https://pokeapi.co">PokéAPI</a>. Projeto de fãs, sem ligação com a Nintendo ou a The Pokémon Company.</p>
     </section>
-
-    <!-- PLACAR -->
-    <section id="painel-placar" role="tabpanel" aria-labelledby="aba-placar" hidden>
-      <h1>PLACAR</h1>
-      <div class="opcoes">
-        <button id="p-semana">Semana</button>
-        <button id="p-geral">Geral</button>
-      </div>
-      <table id="p-tabela" hidden>
-        <thead><tr><th>#</th><th>Nome</th><th>Sequência</th><th>Pontos</th></tr></thead>
-        <tbody id="p-linhas"></tbody>
-      </table>
-      <p id="m-placar" class="mensagem" aria-live="polite"></p>
-      <p class="nota">Só os desafios do dia valem pontos. O placar da semana recomeça toda segunda.</p>
-    </section>
   </main>
+
+  <!-- PLACAR: aba no celular, coluna fixa no computador -->
+  <aside id="painel-placar" class="cartao" aria-labelledby="t-placar" hidden>
+    <h2 class="titulo" id="t-placar">PLACAR</h2>
+    <div class="opcoes">
+      <button id="p-semana">Semana</button>
+      <button id="p-geral">Geral</button>
+    </div>
+    <ol class="linhas" id="p-linhas"></ol>
+    <p id="m-placar" class="mensagem" aria-live="polite" hidden></p>
+    <p class="nota">Só os desafios do dia valem pontos. O placar da semana recomeça toda segunda.</p>
+  </aside>
 </div>
 
 <script type="module">
@@ -262,6 +357,8 @@
 
   const ABAS = ["stop", "forca", "pokemon", "placar"];
   const PREFIXO = { stop: "s", forca: "f", pokemon: "k" };   // começo dos ids de cada jogo
+
+  const largo = matchMedia("(min-width: 960px)");   // o mesmo corte do CSS
 
   let token = memoria.ler();
   let aba = JOGOS_ATIVOS[0];
@@ -298,7 +395,53 @@
     el("jogador").hidden = !j;
     if (!j) return;
     texto("meu-nome", j.nome);
-    texto("minha-sequencia", j.sequencia ? `Sequência: ${plural(j.sequencia, "dia", "dias")}` : "Comece sua sequência hoje");
+    el("minha-sequencia").replaceChildren(criarFogo(j.sequencia, j.jogouHoje, true));
+    if (gatoAtual !== j.nome + j.gato) {   // não recarrega a foto a cada jogada
+      gatoAtual = j.nome + j.gato;
+      el("meu-avatar").replaceChildren(criarAvatar(j));
+    }
+  }
+  let gatoAtual = null;
+
+  function icone(nome, classe = "") {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#i-" + nome);
+    svg.setAttribute("class", classe);
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(use);
+    return svg;
+  }
+
+  // Foguinho aceso para quem tem sequência; apagado enquanto a pessoa não joga hoje
+  function criarFogo(dias, aceso, porExtenso) {
+    const fogo = document.createElement("span");
+    fogo.className = "fogo" + (dias && aceso ? "" : " apagado");
+    fogo.title = `Sequência: ${plural(dias, "dia", "dias")}`;
+    const leitor = document.createElement("span");
+    leitor.textContent = porExtenso ? plural(dias, "dia", "dias") : dias;
+    leitor.setAttribute("aria-label", fogo.title);
+    leitor.setAttribute("role", "img");
+    fogo.append(icone("fogo"), leitor);
+    return fogo;
+  }
+
+  function criarAvatar({ nome, gato }, lider = false) {
+    const avatar = document.createElement("span"), foto = document.createElement("span"), inicial = document.createElement("span");
+    avatar.className = "avatar";
+    foto.className = "foto";
+    inicial.textContent = nome[0].toUpperCase();
+    inicial.setAttribute("aria-hidden", "true");
+    foto.append(inicial);
+    if (gato) {
+      // A Vercel reduz a foto original, que é enorme (veja "images" no vercel.json)
+      const img = criarImagem(`/_vercel/image?url=${encodeURIComponent(gato)}&w=128&q=75`, "");
+      img.onerror = () => img.remove();   // sem foto, fica a inicial
+      foto.append(img);
+    }
+    avatar.append(foto);
+    if (lider) avatar.append(icone("coroa", "coroa"));
+    return avatar;
   }
 
   function esquecerJogador() {
@@ -345,6 +488,7 @@
     }
     falhaAoCarregar = null;
     const antes = partidas[m][jogo];
+    if (m === "dia" && resposta.partida.fim && antes && !antes.fim) atualizarPlacar();
     const v = partidas[m][jogo] = resposta.partida;
     v.prazo = performance.now() + (v.restante ?? 0);
     if (resposta.mensagem) mensagens[m][jogo] = resposta.mensagem;
@@ -384,7 +528,9 @@
     for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).setAttribute("aria-pressed", m === modo);
     el("modo-dificil").hidden = aba !== "forca";   // o modo difícil é só da Forca
     el("modos").hidden = noPlacar;
-    el("painel-placar").hidden = !noPlacar;
+    el("aba-placar").hidden = largo.matches;
+    el("painel-placar").hidden = !noPlacar && !largo.matches;
+    el("cartao").hidden = noPlacar;
 
     const v = noPlacar ? null : partidas[modo][aba];
     const pedirNome = !noPlacar && modo === "dia" && !token;
@@ -634,29 +780,46 @@
 
   // ----- Placar -----
   let periodo = "semana";
+  function avisarPlacar(m) {
+    mostrarMensagem("placar", m);
+    el("m-placar").hidden = !m.texto;
+  }
+  // Recarrega só se o placar estiver na tela
+  function atualizarPlacar() {
+    if (largo.matches || aba === "placar") carregarPlacar();
+  }
+  setInterval(() => { if (!document.hidden) atualizarPlacar(); }, 60000);
   async function carregarPlacar() {
     const pedido = periodo;
     for (const p of ["semana", "geral"]) el("p-" + p).setAttribute("aria-pressed", p === periodo);
     try {
       const { linhas, minhaPosicao } = await chamar("placar?periodo=" + pedido);
       if (pedido !== periodo) return;
-      el("p-tabela").hidden = linhas.length === 0;
       el("p-linhas").replaceChildren(...linhas.map(l => {
-        const tr = document.createElement("tr");
-        if (l.eu) tr.className = "eu";
-        for (const valor of [l.posicao, l.nome, plural(l.sequencia, "dia", "dias"), l.pontos]) {
-          tr.insertCell().textContent = valor;
-        }
-        return tr;
+        const lider = l.posicao === 1 && l.pontos > 0;
+        const li = document.createElement("li");
+        li.className = (l.eu ? "eu " : "") + (lider ? "lider" : "");
+        const parte = (classe, valor) => {
+          const s = document.createElement("span");
+          s.className = classe;
+          s.textContent = valor;
+          return s;
+        };
+        const total = parte("pontos", l.pontos + " ");
+        const unidade = document.createElement("small");
+        unidade.textContent = l.pontos === 1 ? "pt" : "pts";
+        total.append(unidade);
+        li.append(parte("posicao", l.posicao), criarAvatar(l, lider), parte("nome", l.nome), criarFogo(l.sequencia, true), total);
+        return li;
       }));
       const fora = minhaPosicao && !linhas.some(l => l.eu);
-      mostrarMensagem("placar", { texto:
+      avisarPlacar({ texto:
         linhas.length === 0 ? "Ninguém pontuou ainda. Seja a primeira pessoa!"
         : fora ? `Você está em ${minhaPosicao}º lugar.` : "" });
     } catch (falha) {
       if (pedido !== periodo) return;
-      el("p-tabela").hidden = true;
-      mostrarMensagem("placar", { texto: falha.erro ?? "Não deu para carregar o placar.", classe: "errado" });
+      el("p-linhas").replaceChildren();
+      avisarPlacar({ texto: falha.erro ?? "Não deu para carregar o placar.", classe: "errado" });
     }
   }
 
@@ -665,7 +828,7 @@
 
   function irPara(novaAba, novoModo) {
     const estava = aba === "stop" && modo === "livre";
-    aba = novaAba;
+    aba = largo.matches && novaAba === "placar" ? JOGOS_ATIVOS[0] : novaAba;
     modo = aba !== "forca" && aba !== "placar" && novoModo === "dificil" ? "livre" : novoModo;   // só a Forca tem difícil
     const esta = aba === "stop" && modo === "livre";
     if (estava && !esta) saiuDoTreino = Date.now();
@@ -709,6 +872,7 @@
       mostrarMensagem("entrada", null);
       mostrarJogador(dados.jogador);
       irPara(aba, modo);
+      atualizarPlacar();
     } catch (falha) {
       mostrarMensagem("entrada", { texto: falha.erro ?? "Algo deu errado. Tente de novo.", classe: "errado" });
     }
@@ -722,7 +886,7 @@
   el("entrar").addEventListener("click", entrar);
   aoTeclarEnter("nome", () => el("codigo").focus());
   aoTeclarEnter("codigo", entrar);
-  el("sair").addEventListener("click", () => { esquecerJogador(); irPara(aba, modo); });
+  el("sair").addEventListener("click", () => { esquecerJogador(); irPara(aba, modo); atualizarPlacar(); });
   el("de-novo").addEventListener("click", () => agir("ver"));
 
   el("s-comecar").addEventListener("click", comecarStop);
@@ -757,10 +921,16 @@
 
   // Quem deixou a página aberta de um dia para o outro recebe a palavra nova
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && modo === "dia" && token && aba !== "placar") agir("ver");
+    if (document.hidden) return;
+    if (modo === "dia" && token && aba !== "placar") agir("ver");
+    atualizarPlacar();
   });
 
+  // Mudou de tamanho (girou o tablet, redimensionou a janela)
+  largo.addEventListener("change", () => { irPara(aba, modo); atualizarPlacar(); });
+
   irPara(aba, "dia");
+  atualizarPlacar();
 </script>
 </body>
 </html>

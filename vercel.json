@@ -2,5 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "public",
-  "regions": ["gru1"]
+  "regions": ["gru1"],
+  "images": {
+    "sizes": [128],
+    "qualities": [75],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "cdn.getcat.dev", "pathname": "^/cats/.*$" }
+    ]
+  }
 }
