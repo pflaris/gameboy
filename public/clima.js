@@ -10,9 +10,32 @@ const CHAVE = `stop-forca:clima:${CIDADE.latitude},${CIDADE.longitude}`;
 const CORES = { temperatura: "#3f7fb5", sensacao: "#d9622b", passado: "#857d8f" };
 const DIAS_ANTES = 7;
 
-const CONDICOES = [[0, "Sol"], [2, "Sol e nuvens"], [3, "Nublado"], [48, "Neblina"], [57, "Garoa"],
-  [67, "Chuva"], [77, "Neve"], [82, "Pancadas de chuva"], [86, "Neve"], [99, "Temporal"]];
-const condicao = codigo => CONDICOES.find(([ate]) => codigo <= ate)?.[1] ?? "";
+// Peças dos ícones, num quadro de 48 x 48
+const NUVEM = '<path d="M14 33a8 8 0 0 1-.6-16A11 11 0 0 1 34.500 15.500 8.800 8.800 0 0 1 34 33z" fill="#fff" stroke="#8f86a3" stroke-width="2" stroke-linejoin="round"/>';
+const raios = (cx, cy, de, ate) => Array.from({ length: 8 }, (_, i) => {
+  const a = i * Math.PI / 4, p = r => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  return `M${p(de)}L${p(ate)}`;
+}).join("");
+const sol = (cx, cy, r) => `<path d="${raios(cx, cy, r + 4, r + 8)}" stroke="#e0a526" stroke-width="2.500" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#f7cf5e" stroke="#e0a526" stroke-width="2"/>`;
+const riscos = d => `<path d="${d}" stroke="#3f7fb5" stroke-width="2.500" stroke-linecap="round" fill="none"/>`;
+
+const ICONES = {
+  sol: sol(24, 24, 10),
+  solNuvem: sol(32, 15, 7) + `<g transform="translate(-3 7)">${NUVEM}</g>`,
+  nublado: `<g transform="translate(9 -5) scale(.85)" opacity=".6">${NUVEM}</g><g transform="translate(-2 6)">${NUVEM}</g>`,
+  neblina: `<g transform="translate(0 -6)">${NUVEM}</g><path d="M9 33h30M14 39h20M10 45h12M28 45h10" stroke="#8f86a3" stroke-width="2.500" stroke-linecap="round"/>`,
+  garoa: `<g transform="translate(0 -4)">${NUVEM}</g>` + riscos("M16 35v2M24 35v2M32 35v2M20 42v2M28 42v2"),
+  chuva: `<g transform="translate(0 -5)">${NUVEM}</g>` + riscos("M17 34l-3 9M25 34l-3 9M33 34l-3 9"),
+  pancadas: sol(34, 12, 6) + `<g transform="translate(-3 0)">${NUVEM}</g>` + riscos("M15 38l-2 6M23 38l-2 6M31 38l-2 6"),
+  temporal: `<g transform="translate(0 -5)">${NUVEM}</g><path d="M26 25l-8 11h6l-3 10 10-13h-6.500l4-8z" fill="#f7b63c" stroke="#c98416" stroke-width="1.500" stroke-linejoin="round"/>` + riscos("M13 34l-2 6M36 34l-2 6"),
+  neve: `<g transform="translate(0 -5)">${NUVEM}</g><g fill="#7fb2d9"><circle cx="15" cy="35" r="2.200"/><circle cx="24" cy="38" r="2.200"/><circle cx="33" cy="35" r="2.200"/><circle cx="19" cy="44" r="2.200"/><circle cx="29" cy="44" r="2.200"/></g>`
+};
+
+// Código do tempo da Open-Meteo, até qual número: nome e ícone
+const CONDICOES = [[0, "Sol", "sol"], [2, "Sol e nuvens", "solNuvem"], [3, "Nublado", "nublado"], [48, "Neblina", "neblina"],
+  [57, "Garoa", "garoa"], [67, "Chuva", "chuva"], [77, "Neve", "neve"], [82, "Pancadas de chuva", "pancadas"],
+  [86, "Neve", "neve"], [99, "Temporal", "temporal"]];
+const condicao = codigo => codigo == null ? ["", ""] : CONDICOES.find(([ate]) => codigo <= ate)?.slice(1) ?? ["", ""];
 
 const grau = n => n == null ? "–" : `${Math.round(n)}°`;
 const data = dia => new Date(dia + "T12:00:00");
@@ -155,8 +178,11 @@ function criarPrevisao(dias) {
   const lista = criar("ul", null, "previsao");
   dias.slice(DIAS_ANTES).forEach((d, i) => {
     const li = criar("li"), numeros = criar("span", null, "graus");
+    const [nome, icone] = condicao(d.codigo);
+    const desenho = svg("svg", { viewBox: "0 0 48 48", fill: "none", "aria-hidden": "true", class: "icone" });
+    desenho.innerHTML = ICONES[icone] ?? "";
     numeros.append(criar("strong", grau(d.max)), ` / ${grau(d.min)}`);
-    li.append(criar("b", i === 0 ? "Hoje" : `${semana(d.dia)} ${curta(d.dia).slice(0, 2)}`), criar("span", condicao(d.codigo), "ceu"),
+    li.append(criar("b", i === 0 ? "Hoje" : `${semana(d.dia)} ${curta(d.dia).slice(0, 2)}`), desenho, criar("span", nome, "ceu"),
       numeros, criar("span", d.chuva == null ? "" : `chuva ${d.chuva}%`));
     lista.append(li);
   });

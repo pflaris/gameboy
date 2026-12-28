@@ -186,9 +186,16 @@
   .grafico .valor { font-size: 15px; fill: #4a4453; paint-order: stroke; stroke: #fffaf5; stroke-width: 3px; }
   .clima-nota { margin: 4px 0 18px; font-size: .9rem; }
   .previsao { display: grid; margin: 0 0 14px; padding: 0; list-style: none; }
-  .previsao li { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 9px 4px; border-top: 1px solid #ece6f3; text-align: left; font-variant-numeric: tabular-nums; }
-  .previsao li span:last-child { grid-area: 2 / 2; font-size: .85rem; }
+  .previsao li { display: grid; grid-template-columns: 4em 40px minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 9px 4px; border-top: 1px solid #ece6f3; text-align: left; font-variant-numeric: tabular-nums; }
+  .previsao li span:last-child { grid-area: 2 / 3; font-size: .85rem; }
+  .previsao .icone { grid-row: 1 / 3; width: 40px; height: 40px; }
   .previsao b, .previsao .graus { grid-row: 1 / 3; white-space: nowrap; }
+  @media (max-width: 380px) {
+    .previsao li { grid-template-columns: 4em 40px minmax(0, 1fr); }
+    .previsao b, .previsao .icone { grid-row: 1 / 4; }
+    .previsao .graus { grid-area: 2 / 3; }
+    .previsao li span:last-child { grid-area: 3 / 3; }
+  }
   .previsao b::first-letter { text-transform: uppercase; }
   summary { padding: 8px; font-weight: 600; cursor: pointer; }
   .rolagem { overflow-x: auto; }
@@ -249,8 +256,9 @@
     .corpo .disco { width: 200px; height: 200px; margin: 0; }
     .corpo .rosto { width: 200px; height: 200px; margin: 0; }
     .previsao { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .previsao li { display: flex; flex-direction: column; gap: 4px; padding: 10px 4px; border: 0; border-radius: 10px; background: #efeaf9; text-align: center; font-size: .92rem; }
+    .previsao li { display: flex; flex-direction: column; gap: 4px; align-items: center; padding: 10px 4px; border: 0; border-radius: 10px; background: #efeaf9; text-align: center; font-size: .92rem; }
     .previsao li span:last-child { text-align: center; font-size: .85rem; }
+    .previsao .icone { width: 48px; height: 48px; }
     .previsao .ceu { display: grid; place-content: center; min-height: 2.5em; line-height: 1.2; }
     .corpo .misterio { width: 190px; height: 190px; }
     .letra { flex-basis: 46px; height: 54px; line-height: 52px; font-size: 1.8rem; }
