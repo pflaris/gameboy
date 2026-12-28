@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Uma palavra nova por dia no Stop e na Forca. Jogue, mantenha sua sequência e suba no placar.">
+<meta name="theme-color" content="#cfe8dc">
+<title>Stop e Forca</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-65 -65 130 130'><g fill='%23f3a9b8'><ellipse cy='-36' rx='17' ry='24'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(60)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(120)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(180)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(240)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(300)'/></g><circle r='19' fill='%23fbe3a6'/></svg>">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 16px;
+    display: flex; align-items: center; justify-content: center;
+    background: #cfe8dc; color: #4a4453;
+    font-family: system-ui, sans-serif;
+  }
+  .jogo { width: 100%; max-width: 460px; }
+  .jogador { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 8px 14px; min-height: 40px; }
+  .jogador strong { overflow-wrap: anywhere; }
+  .abas { display: flex; gap: 6px; padding: 0 16px; }
+  .abas button { border-radius: 12px 12px 0 0; background: #e2dbf5; }
+  .abas button[aria-selected="true"] { background: #fffaf5; color: #a8506a; }
+  main { padding: 24px; background: #fffaf5; border-radius: 16px; text-align: center; }
+  h1 { margin: 0 0 16px; font-size: 2.2rem; color: #a8506a; }
+
+  /* Seletor de duas opções: dia/treino e semana/geral */
+  .opcoes { display: flex; gap: 4px; padding: 4px; margin-bottom: 20px; background: #efeaf9; border-radius: 12px; }
+  .opcoes button { padding: 8px; background: none; border-radius: 9px; }
+  .opcoes button[aria-pressed="true"] { background: #fffaf5; color: #a8506a; }
+
+  .placar { display: flex; justify-content: space-between; font-weight: 600; }
+  .categoria { margin: 24px 0 12px; font-size: 1.2rem; }
+  .letras { display: flex; justify-content: center; gap: 5px; margin-bottom: 20px; }
+  .letra {
+    flex: 0 1 38px; min-width: 0; height: 46px; line-height: 44px;
+    border-bottom: 3px solid #b9a7d9;
+    font-size: 1.5rem; font-weight: 700; text-transform: uppercase;
+  }
+  .letras.longa { gap: 3px; }
+  .letras.longa .letra { font-size: 1.2rem; }
+  .letra.faltou { color: #a8506a; }
+  label { display: block; margin: 12px 0 4px; text-align: left; font-weight: 600; }
+  input {
+    width: 100%; padding: 12px; font: inherit; font-size: 1.1rem; text-align: center;
+    color: inherit; background: #fff;
+    border: 2px solid #b9a7d9; border-radius: 10px;
+  }
+  .botoes { display: flex; gap: 8px; margin-top: 10px; }
+  button {
+    flex: 1; padding: 12px; font: inherit; font-weight: 700;
+    border: 0; border-radius: 10px; cursor: pointer;
+    background: #e2dbf5; color: #4a4453;
+  }
+  button.principal { background: #f8c1cc; }
+  button.largo { width: 100%; }
+  button.discreto { flex: none; padding: 6px 4px; background: none; font-weight: 600; text-decoration: underline; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #8f78bd; outline-offset: 2px; }
+  button:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
+  .mensagem { min-height: 48px; margin: 16px 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+  .certo { color: #37745a; }
+  .errado { color: #a8506a; }
+  .nota { margin: 12px 0 0; font-size: .95rem; line-height: 1.45; }
+  .inteiro { margin-top: 14px; }
+
+  /* Forca */
+  .flor { display: block; width: 130px; height: 130px; margin: 16px auto 0; overflow: visible; pointer-events: none; }
+  .petala { fill: #f8c1cc; }
+  .caindo { transform-box: fill-box; transform-origin: center; }
+  .petala.caiu { opacity: .12; }
+  .teclado { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .teclado button { padding: 11px 0; }
+  .teclado button:disabled { opacity: 1; }
+  .teclado .acertou { background: #bfe3d0; }
+  .teclado .errou { background: #eeeaf0; color: #857d8f; text-decoration: line-through; }
+
+  /* Placar */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: .9rem; font-weight: 600; }
+  th, td { padding: 9px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+  tbody tr { border-top: 1px solid #ece6f3; }
+  tbody tr.eu { background: #fbe6ea; font-weight: 700; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="jogo">
+  <div class="jogador" id="jogador" hidden>
+    <span>Oi, <strong id="meu-nome"></strong>!</span>
+    <span id="minha-sequencia"></span>
+    <button id="sair" class="discreto">Sair</button>
+  </div>
+
+  <div class="abas" role="tablist">
+    <button id="aba-stop" role="tab" aria-controls="painel-stop">Stop</button>
+    <button id="aba-forca" role="tab" aria-controls="painel-forca">Forca</button>
+    <button id="aba-placar" role="tab" aria-controls="painel-placar">Placar</button>
+  </div>
+
+  <main>
+    <div class="opcoes" id="modos">
+      <button id="modo-dia">Palavra do dia</button>
+      <button id="modo-livre">Treino livre</button>
+    </div>
+
+    <!-- ENTRADA (aparece na palavra do dia para quem ainda não entrou) -->
+    <section id="entrada" hidden>
+      <h1>Quem está jogando?</h1>
+      <p class="nota">Tem uma palavra nova por dia no Stop e outra na Forca, iguais para todo mundo.</p>
+      <label for="nome">Seu nome no placar</label>
+      <input id="nome" maxlength="16" autocomplete="nickname" enterkeyhint="next">
+      <label for="codigo">Um código só seu</label>
+      <input id="codigo" type="password" maxlength="20" autocomplete="off" enterkeyhint="go">
+      <p class="nota">São 4 caracteres ou mais. Ele guarda seu nome e serve para entrar em outro celular. Não use uma senha de verdade.</p>
+      <div class="botoes"><button id="entrar" class="principal">Entrar</button></div>
+      <p id="m-entrada" class="mensagem" aria-live="polite"></p>
+    </section>
+
+    <!-- SEM CONEXÃO -->
+    <section id="falha" hidden>
+      <p id="m-falha" class="mensagem errado" aria-live="polite"></p>
+      <button id="de-novo" class="principal largo">Tentar de novo</button>
+    </section>
+
+    <!-- STOP -->
+    <section id="painel-stop" role="tabpanel" aria-labelledby="aba-stop" hidden>
+      <h1>STOP!</h1>
+      <div id="s-espera">
+        <p class="nota">Você vê a categoria e a primeira letra. Descubra a palavra em 45 segundos, com 5 tentativas.</p>
+        <p class="nota" id="s-aviso">O tempo começa no botão e não para, mesmo se você fechar a página.</p>
+        <div class="botoes"><button id="s-comecar" class="principal">Começar</button></div>
+      </div>
+      <div id="s-jogo">
+        <div class="placar">
+          <span>Pontos: <span id="s-pontos">0</span></span>
+          <span>Tentativas: <span id="s-tentativas"></span></span>
+          <span>Tempo: <span id="s-tempo"></span>s</span>
+        </div>
+        <p class="categoria"><strong id="s-categoria"></strong> com a letra <strong id="s-inicial"></strong></p>
+        <div class="letras" id="s-letras"></div>
+        <input id="s-palpite" aria-label="Seu palpite" placeholder="Digite seu palpite" maxlength="30" autocomplete="off" enterkeyhint="send">
+        <div class="botoes">
+          <button id="s-dica">Dica (-2 pontos)</button>
+          <button id="s-enviar" class="principal">STOP!</button>
+        </div>
+      </div>
+      <p id="m-stop" class="mensagem" aria-live="polite"></p>
+      <button id="s-proxima" class="principal largo" hidden></button>
+    </section>
+
+    <!-- FORCA -->
+    <section id="painel-forca" role="tabpanel" aria-labelledby="aba-forca" hidden>
+      <h1>FORCA</h1>
+      <div class="placar">
+        <span>Pontos: <span id="f-pontos">0</span></span>
+        <span>Erros: <span id="f-erros"></span></span>
+      </div>
+      <svg class="flor" id="f-flor" viewBox="-65 -65 130 130" aria-hidden="true"></svg>
+      <p class="categoria"><strong id="f-categoria"></strong></p>
+      <div class="letras" id="f-letras"></div>
+      <div class="teclado" id="f-teclado"></div>
+      <div id="f-inteiro" class="inteiro" hidden>
+        <button id="f-abrir" class="principal largo">Palpite inteiro</button>
+        <div id="f-campo" hidden>
+          <input id="f-palpite" aria-label="Palpite da palavra inteira" placeholder="Digite a palavra inteira" maxlength="30" autocomplete="off" enterkeyhint="send">
+          <div class="botoes">
+            <button id="f-voltar">Voltar às letras</button>
+            <button id="f-enviar" class="principal">Enviar</button>
+          </div>
+        </div>
+      </div>
+      <p id="m-forca" class="mensagem" aria-live="polite"></p>
+      <button id="f-proxima" class="principal largo" hidden></button>
+    </section>
+
+    <!-- PLACAR -->
+    <section id="painel-placar" role="tabpanel" aria-labelledby="aba-placar" hidden>
+      <h1>PLACAR</h1>
+      <div class="opcoes">
+        <button id="p-semana">Semana</button>
+        <button id="p-geral">Geral</button>
+      </div>
+      <table id="p-tabela" hidden>
+        <thead><tr><th>#</th><th>Nome</th><th>Sequência</th><th>Pontos</th></tr></thead>
+        <tbody id="p-linhas"></tbody>
+      </table>
+      <p id="m-placar" class="mensagem" aria-live="polite"></p>
+      <p class="nota">Só a palavra do dia vale pontos. O placar da semana recomeça toda segunda.</p>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import { PALAVRAS } from "./palavras.js";
+  import { MAX_ERROS, criar, jogar, visao } from "./regras.js";
+
+  const el = id => document.getElementById(id);
+  const texto = (id, valor) => el(id).textContent = valor;
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+  // Guarda a sessão no navegador (alguns bloqueiam, então não pode quebrar)
+  const memoria = {
+    ler: () => { try { return localStorage.getItem("stop-forca:token"); } catch { return null; } },
+    gravar: t => { try { t ? localStorage.setItem("stop-forca:token", t) : localStorage.removeItem("stop-forca:token"); } catch {} }
+  };
+
+  let token = memoria.ler();
+  let aba = "stop";
+  let modo = "dia";                              // "dia" ou "livre"
+  const partidas = { dia: {}, livre: {} };       // o que está na tela de cada jogo
+  const mensagens = { dia: {}, livre: {} };
+  const livres = {};                             // estados completos do treino
+  let dia = null;                                // dia da palavra carregada
+  let pontosTreino = 0;
+
+  function mostrarMensagem(onde, m) {
+    texto("m-" + onde, m?.texto ?? "");
+    el("m-" + onde).className = "mensagem " + (m?.classe ?? "");
+  }
+
+  // ===== SERVIDOR =====
+  async function chamar(rota, corpo) {
+    let resposta, dados;
+    try {
+      resposta = await fetch("/api/" + rota, {
+        method: corpo ? "POST" : "GET",
+        headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+        body: corpo && JSON.stringify(corpo)
+      });
+      dados = await resposta.json();
+    } catch {
+      throw { erro: "Não deu para falar com o servidor. Confira a internet e tente de novo." };
+    }
+    if (!resposta.ok) throw dados;
+    return dados;
+  }
+
+  function mostrarJogador(j) {
+    el("jogador").hidden = !j;
+    if (!j) return;
+    texto("meu-nome", j.nome);
+    texto("minha-sequencia", j.sequencia ? `Sequência: ${plural(j.sequencia, "dia", "dias")}` : "Comece sua sequência hoje");
+  }
+
+  function esquecerJogador() {
+    token = null;
+    memoria.gravar(null);
+    partidas.dia = {};
+    mensagens.dia = {};
+    mostrarJogador(null);
+  }
+
+  // ===== JOGADAS (as do dia vão para o servidor; as do treino ficam aqui) =====
+  let fila = Promise.resolve();   // uma jogada de cada vez, na ordem
+  const agir = (acao, valor) => {
+    const jogo = aba, m = modo;
+    return fila = fila.then(() => executar(jogo, m, acao, valor));
+  };
+
+  async function executar(jogo, m, acao, valor) {
+    let resposta;
+    if (m === "livre") {
+      const e = livres[jogo], jaTinhaAcabado = e.fim;
+      const mensagem = jogar(e, acao, valor, Date.now());
+      if (e.fim && !jaTinhaAcabado) pontosTreino += e.pontos;
+      resposta = { partida: visao(e, Date.now()), mensagem };
+    } else {
+      try {
+        resposta = await chamar("jogar", { jogo, acao, valor, dia: acao === "ver" ? undefined : dia });
+      } catch (falha) {
+        if (falha.sair) { esquecerJogador(); return desenhar(); }
+        if (falha.virou) {
+          partidas.dia = {}; mensagens.dia = {}; dia = null;
+          await executar(jogo, m, "ver");
+          mensagens.dia[jogo] = { texto: falha.erro };
+          return desenhar();
+        }
+        const aviso = { texto: falha.erro ?? "Algo deu errado. Tente de novo.", classe: "errado", manter: true };
+        if (partidas.dia[jogo]) mensagens.dia[jogo] = aviso; else falhaAoCarregar = aviso.texto;
+        desenhar();
+        return aviso;
+      }
+      if (dia && dia !== resposta.dia) { partidas.dia = {}; mensagens.dia = {}; }
+      dia = resposta.dia;
+      mostrarJogador(resposta.jogador);
+    }
+    falhaAoCarregar = null;
+    const antes = partidas[m][jogo];
+    const v = partidas[m][jogo] = resposta.partida;
+    v.prazo = performance.now() + (v.restante ?? 0);
+    if (resposta.mensagem) mensagens[m][jogo] = resposta.mensagem;
+    else if (acao === "comecar") mensagens[m][jogo] = null;
+
+    if (jogo === aba && m === modo) {
+      desenhar();
+      if (jogo === "forca" && antes) {
+        for (let i = antes.erros; i < v.erros; i++) derrubarPetala(i);
+      }
+      if (v.fim && antes && !antes.fim) el(jogo === "stop" ? "s-proxima" : "f-proxima").focus();
+    }
+    return resposta.mensagem;
+  }
+  let falhaAoCarregar = null;
+
+  function novoTreino(jogo) {
+    const anterior = livres[jogo]?.palavra;
+    let sorteio;
+    do sorteio = PALAVRAS[Math.floor(Math.random() * PALAVRAS.length)]; while (sorteio.palavra === anterior);
+    livres[jogo] = criar(jogo, sorteio, Date.now());
+    mensagens.livre[jogo] = null;
+    partidas.livre[jogo] = null;
+    if (jogo === "forca") abrirCampo(false);
+    return agir("ver");
+  }
+
+  // ===== TELA =====
+  function desenhar() {
+    const noPlacar = aba === "placar";
+    for (const a of ["stop", "forca", "placar"]) el("aba-" + a).setAttribute("aria-selected", a === aba);
+    for (const m of ["dia", "livre"]) el("modo-" + m).setAttribute("aria-pressed", m === modo);
+    el("modos").hidden = noPlacar;
+    el("painel-placar").hidden = !noPlacar;
+
+    const v = noPlacar ? null : partidas[modo][aba];
+    const pedirNome = !noPlacar && modo === "dia" && !token;
+    el("entrada").hidden = !pedirNome;
+    el("falha").hidden = noPlacar || pedirNome || Boolean(v) || modo !== "dia" || !falhaAoCarregar;
+    texto("m-falha", falhaAoCarregar ?? "");
+    el("painel-stop").hidden = pedirNome || aba !== "stop" || !v;
+    el("painel-forca").hidden = pedirNome || aba !== "forca" || !v;
+    if (!v || pedirNome) return;
+
+    const nome = aba === "stop" ? "s" : "f";
+    mostrarMensagem(aba, mensagens[modo][aba] ?? mensagemInicial(v));
+    el(nome + "-proxima").hidden = !v.fim;
+    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino livre" : "Próxima palavra");
+    texto(nome + "-pontos", modo === "dia" ? v.pontos ?? 0 : pontosTreino + (v.fim ? 0 : v.pontos ?? 0));
+    aba === "stop" ? desenharStop(v) : desenharForca(v);
+  }
+
+  function mensagemInicial(v) {
+    if (v.fim) {
+      const palavra = v.letras.map(l => l.letra).join("");
+      return { texto: `Você já jogou hoje: a palavra era ${palavra}. Amanhã tem outra!`, classe: v.venceu ? "certo" : "" };
+    }
+    return aba === "forca" ? { texto: "Escolha uma letra ou use o teclado." } : null;
+  }
+
+  function desenharLetras(id, letras) {
+    el(id).classList.toggle("longa", letras.length > 10);
+    el(id).replaceChildren(...letras.map(({ letra, faltou }) => {
+      const s = document.createElement("span");
+      s.className = "letra" + (faltou ? " faltou" : "");
+      s.textContent = letra;
+      return s;
+    }));
+  }
+
+  // ----- Stop -----
+  function desenharStop(v) {
+    const esperando = Boolean(v.esperando);
+    el("s-espera").hidden = !esperando;
+    el("s-jogo").hidden = esperando;
+    el("s-aviso").hidden = modo !== "dia";
+    if (esperando) return;
+    texto("s-tentativas", v.tentativas);
+    texto("s-categoria", v.categoria);
+    texto("s-inicial", v.inicial);
+    // No Stop, as letras dadas de graça e as reveladas têm a mesma cor até o fim
+    desenharLetras("s-letras", v.letras);
+    el("s-palpite").disabled = el("s-enviar").disabled = v.fim;
+    el("s-dica").disabled = !v.podeDica;
+    desenharTempo(v);
+  }
+
+  const segundos = v => Math.max(0, Math.ceil((v.prazo - performance.now()) / 1000));
+  const desenharTempo = v => texto("s-tempo", v.fim ? Math.ceil(v.restante / 1000) : segundos(v));
+
+  let avisandoFim = false;
+  setInterval(async () => {
+    const v = partidas[modo].stop;
+    if (aba !== "stop" || !v || v.esperando || v.fim || (modo === "dia" && !token)) return;
+    desenharTempo(v);
+    if (segundos(v) <= 0 && !avisandoFim) {
+      avisandoFim = true;
+      const falhou = await agir("tempo");
+      setTimeout(() => avisandoFim = false, falhou?.manter ? 3000 : 300);
+    }
+  }, 200);
+
+  async function comecarStop() {
+    el("s-palpite").value = "";
+    el("s-comecar").disabled = true;
+    await (modo === "livre" ? novoTreino("stop") : agir("comecar"));
+    el("s-comecar").disabled = false;
+    if (aba === "stop") el("s-palpite").focus();
+  }
+
+  // ----- Forca -----
+  for (const letra of "abcdefghijklmnopqrstuvwxyz") {
+    const botao = document.createElement("button");
+    botao.textContent = letra.toUpperCase();
+    botao.id = "tecla-" + letra;
+    botao.addEventListener("click", () => chutar(letra));
+    el("f-teclado").append(botao);
+  }
+
+  const desenharPetala = i =>
+    `<ellipse class="petala" cy="-36" rx="17" ry="24" transform="rotate(${i * 360 / MAX_ERROS})"/>`;
+  el("f-flor").innerHTML =
+    `<g id="f-petalas">${Array.from({ length: MAX_ERROS }, (_, i) => desenharPetala(i)).join("")}</g>
+     <circle r="19" fill="#fbe3a6"/><g id="f-caindo"></g>`;
+
+  // Solta uma cópia da pétala, que cai balançando e some
+  function derrubarPetala(i) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const petala = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    petala.setAttribute("class", "caindo");
+    petala.innerHTML = desenharPetala(i);
+    el("f-caindo").append(petala);
+    petala.animate([
+      { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+      { transform: "translate(16px, 30px) rotate(35deg)", opacity: 1 },
+      { transform: "translate(-14px, 70px) rotate(-25deg)", opacity: 1 },
+      { transform: "translate(12px, 110px) rotate(40deg)", opacity: .8 },
+      { transform: "translate(-4px, 150px) rotate(10deg)", opacity: 0 }
+    ], { duration: 1600, easing: "ease-in-out" }).onfinish = () => petala.remove();
+  }
+
+  function desenharForca(v) {
+    texto("f-erros", `${v.erros} de ${MAX_ERROS}`);
+    texto("f-categoria", v.categoria);
+    desenharLetras("f-letras", v.letras);
+    document.querySelectorAll("#f-petalas .petala")
+      .forEach((petala, i) => petala.classList.toggle("caiu", i < v.erros));
+    el("f-inteiro").hidden = !v.liberado;
+    for (const botao of el("f-teclado").children) {
+      const usada = v.chutadas.find(c => c.letra === botao.id.slice(-1));
+      botao.disabled = Boolean(usada) || v.fim;
+      botao.className = usada ? (usada.tem ? "acertou" : "errou") : "";
+    }
+  }
+
+  function chutar(letra) {
+    if (el("tecla-" + letra).disabled) return;
+    el("tecla-" + letra).disabled = true;   // evita repetir enquanto o servidor responde
+    agir("letra", letra);
+  }
+
+  function abrirCampo(aberto) {
+    el("f-campo").hidden = !aberto;
+    el("f-abrir").hidden = aberto;
+    el("f-palpite").value = "";
+    if (aberto) el("f-palpite").focus();
+  }
+
+  // ----- Palpites digitados (Stop e palpite inteiro da Forca) -----
+  let enviando = false;
+  async function enviarPalpite(campo) {
+    if (enviando) return;                   // Enter duas vezes não gasta duas tentativas
+    enviando = true;
+    el(campo).focus();
+    const mensagem = await agir("palpite", el(campo).value);
+    enviando = false;
+    if (!mensagem?.manter) el(campo).value = "";
+  }
+
+  // ----- Placar -----
+  let periodo = "semana";
+  async function carregarPlacar() {
+    const pedido = periodo;
+    for (const p of ["semana", "geral"]) el("p-" + p).setAttribute("aria-pressed", p === periodo);
+    try {
+      const { linhas, minhaPosicao } = await chamar("placar?periodo=" + pedido);
+      if (pedido !== periodo) return;
+      el("p-tabela").hidden = linhas.length === 0;
+      el("p-linhas").replaceChildren(...linhas.map(l => {
+        const tr = document.createElement("tr");
+        if (l.eu) tr.className = "eu";
+        for (const valor of [l.posicao, l.nome, plural(l.sequencia, "dia", "dias"), l.pontos]) {
+          tr.insertCell().textContent = valor;
+        }
+        return tr;
+      }));
+      const fora = minhaPosicao && !linhas.some(l => l.eu);
+      mostrarMensagem("placar", { texto:
+        linhas.length === 0 ? "Ninguém pontuou ainda. Seja a primeira pessoa!"
+        : fora ? `Você está em ${minhaPosicao}º lugar.` : "" });
+    } catch (falha) {
+      if (pedido !== periodo) return;
+      el("p-tabela").hidden = true;
+      mostrarMensagem("placar", { texto: falha.erro ?? "Não deu para carregar o placar.", classe: "errado" });
+    }
+  }
+
+  // ===== NAVEGAÇÃO =====
+  let saiuDoTreino = null;   // o relógio do treino pausa fora da aba Stop
+
+  function irPara(novaAba, novoModo) {
+    const estava = aba === "stop" && modo === "livre";
+    aba = novaAba;
+    modo = novoModo;
+    const esta = aba === "stop" && modo === "livre";
+    if (estava && !esta) saiuDoTreino = Date.now();
+    if (esta && saiuDoTreino && livres.stop) {
+      const pausa = Date.now() - saiuDoTreino;
+      livres.stop.inicio += pausa;
+      if (partidas.livre.stop) partidas.livre.stop.prazo += pausa;
+      saiuDoTreino = null;
+    }
+    abrirCampo(false);
+    el("s-palpite").value = "";
+    el("f-caindo").replaceChildren();
+
+    if (aba === "placar") { desenhar(); return carregarPlacar(); }
+    if (modo === "livre") {
+      if (aba === "stop") partidas.livre.stop ??= { esperando: true };
+      else if (!livres.forca) return novoTreino("forca");
+    } else if (token && !partidas.dia[aba]) {
+      desenhar();
+      return agir("ver");
+    }
+    desenhar();
+  }
+
+  const aoTeclarEnter = (campo, acao) => el(campo).addEventListener("keydown", evento => {
+    if (evento.key !== "Enter") return;
+    evento.preventDefault();   // evita que o mesmo Enter clique no próximo botão
+    if (!evento.repeat) acao();
+  });
+
+  async function entrar() {
+    if (el("entrar").disabled) return;
+    el("entrar").disabled = true;
+    mostrarMensagem("entrada", { texto: "Entrando..." });
+    try {
+      const dados = await chamar("entrar", { nome: el("nome").value, codigo: el("codigo").value });
+      token = dados.token;
+      memoria.gravar(token);
+      el("codigo").value = "";
+      mostrarMensagem("entrada", null);
+      mostrarJogador(dados.jogador);
+      irPara(aba, modo);
+    } catch (falha) {
+      mostrarMensagem("entrada", { texto: falha.erro ?? "Algo deu errado. Tente de novo.", classe: "errado" });
+    }
+    el("entrar").disabled = false;
+  }
+
+  for (const a of ["stop", "forca", "placar"]) el("aba-" + a).addEventListener("click", () => irPara(a, modo));
+  for (const m of ["dia", "livre"]) el("modo-" + m).addEventListener("click", () => irPara(aba, m));
+  for (const p of ["semana", "geral"]) el("p-" + p).addEventListener("click", () => { periodo = p; carregarPlacar(); });
+
+  el("entrar").addEventListener("click", entrar);
+  aoTeclarEnter("nome", () => el("codigo").focus());
+  aoTeclarEnter("codigo", entrar);
+  el("sair").addEventListener("click", () => { esquecerJogador(); irPara(aba, modo); });
+  el("de-novo").addEventListener("click", () => agir("ver"));
+
+  el("s-comecar").addEventListener("click", comecarStop);
+  el("s-enviar").addEventListener("click", () => enviarPalpite("s-palpite"));
+  el("s-dica").addEventListener("click", () => { agir("dica"); el("s-palpite").focus(); });
+  aoTeclarEnter("s-palpite", () => enviarPalpite("s-palpite"));
+  el("s-proxima").addEventListener("click", () => modo === "dia" ? irPara("stop", "livre") : comecarStop());
+
+  el("f-abrir").addEventListener("click", () => abrirCampo(true));
+  el("f-voltar").addEventListener("click", () => abrirCampo(false));
+  el("f-enviar").addEventListener("click", () => enviarPalpite("f-palpite"));
+  aoTeclarEnter("f-palpite", () => enviarPalpite("f-palpite"));
+  el("f-proxima").addEventListener("click", () => modo === "dia" ? irPara("forca", "livre") : novoTreino("forca"));
+
+  // Teclado físico na Forca
+  document.addEventListener("keydown", evento => {
+    if (el("painel-forca").hidden || evento.repeat || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+    if (evento.target.tagName === "INPUT") return;
+    const letra = evento.key.toLowerCase().normalize("NFD")[0];
+    if (evento.key.length === 1 && /[a-z]/.test(letra)) chutar(letra);
+  });
+
+  // Quem deixou a página aberta de um dia para o outro recebe a palavra nova
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && modo === "dia" && token && aba !== "placar") agir("ver");
+  });
+
+  irPara("stop", "dia");
+</script>
+</body>
+</html>
