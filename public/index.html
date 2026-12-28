@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Uma palavra e um Pokémon novos por dia. Jogue, mantenha sua sequência e suba no placar.">
 <meta name="theme-color" content="#cfe8dc">
-  <title>Gameboy da Larinha</title>
+<title>Forca e Pokémon do dia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-65 -65 130 130'><g fill='%23f3a9b8'><ellipse cy='-36' rx='17' ry='24'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(60)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(120)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(180)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(240)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(300)'/></g><circle r='19' fill='%23fbe3a6'/></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -92,11 +92,14 @@
   .chute h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; font-size: 1.05rem; }
   .chute h2 img { width: 48px; height: 48px; }
   .dicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
-  .dicas div { padding: 7px 4px; border-radius: 9px; background: #eeeaf0; }
+  .dicas div { padding: 7px 4px; border-radius: 9px; }
   .dicas dt { font-size: .8rem; }
   .dicas dd { margin: 0; font-size: .92rem; font-weight: 700; }
-  .dicas .igual { background: #bfe3d0; }
-  .dicas .parcial { background: #fbe3a6; }
+  .igual { background: #bfe3d0; }
+  .parcial { background: #fbe3a6; }
+  .diferente { background: #f7c6c0; }
+  .legenda { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; font-weight: 700; }
+  .legenda span { padding: 3px 10px; border-radius: 8px; }
 
   /* Placar */
   table { width: 100%; border-collapse: collapse; }
@@ -216,7 +219,10 @@
       </div>
       <p id="m-pokemon" class="mensagem" aria-live="polite"></p>
       <button id="k-proxima" class="principal largo" hidden></button>
-      <p class="nota" id="k-legenda">✓ é igual, ≈ tem um tipo em comum. A seta ↑ quer dizer que o Pokémon certo tem mais, e ↓ que tem menos.</p>
+      <div class="nota" id="k-legenda">
+        <div class="legenda"><span class="igual">Igual ✓</span><span class="parcial">Quase ≈</span><span class="diferente">Não é</span></div>
+        A seta ↑ quer dizer que o Pokémon certo tem mais, e ↓ que tem menos.
+      </div>
       <div id="k-chutes"></div>
       <p class="nota">Dados e imagens da <a href="https://pokeapi.co">PokéAPI</a>. Projeto de fãs, sem ligação com a Nintendo ou a The Pokémon Company.</p>
     </section>
@@ -562,7 +568,8 @@
         const caixa = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
         caixa.className = d.resultado;
         dt.textContent = d.campo;
-        dd.textContent = `${d.texto} ${d.resultado === "igual" ? "✓" : d.resultado === "parcial" ? "≈" : d.seta ?? ""}`;
+        const sinal = { igual: "✓", parcial: "≈", diferente: "" }[d.resultado];
+        dd.textContent = `${d.texto} ${sinal}${d.seta ?? ""}`;
         caixa.append(dt, dd);
         dicas.append(caixa);
       }

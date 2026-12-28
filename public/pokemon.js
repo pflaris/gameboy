@@ -4,6 +4,7 @@ import { POKEDEX } from "./pokedex.js";
 export const CHUTES = 8;           // palpites por partida
 export const SILHUETA_APOS = 3;    // erros até a silhueta aparecer
 export const GERACOES = 9;         // até qual geração sortear (1 = só os 151 primeiros)
+const QUASE = 0.25;                // altura e peso ficam amarelos com até 25% de diferença
 const PONTOS = 10;                 // acertando de primeira; cada erro tira 1
 
 export const SORTEAVEIS = POKEDEX.filter(p => p.geracao <= GERACOES);
@@ -11,21 +12,25 @@ const buscar = id => POKEDEX[id - 1];
 
 const decimal = (n, unidade) => `${(n / 10).toLocaleString("pt-BR")} ${unidade}`;
 const igualdade = (a, b) => a === b ? "igual" : "diferente";
+// Geração e evolução: quase = 1 de diferença. Altura e peso: até 25%.
+const vizinho = (a, b) => Math.abs(a - b) === 1;
+const parecido = (a, b) => Math.abs(a - b) <= Math.max(a, b) * QUASE;
 const seta = (chute, alvo) => alvo > chute ? "↑" : alvo < chute ? "↓" : "";
 
 function comparar(chute, alvo) {
   const emComum = chute.tipos.filter(t => alvo.tipos.includes(t)).length;
   const tipoIgual = emComum === chute.tipos.length && emComum === alvo.tipos.length;
-  const numero = (campo, chave, texto) => ({
-    campo, texto, resultado: igualdade(chute[chave], alvo[chave]), seta: seta(chute[chave], alvo[chave])
+  const numero = (campo, chave, texto, perto) => ({
+    campo, texto, seta: seta(chute[chave], alvo[chave]),
+    resultado: chute[chave] === alvo[chave] ? "igual" : perto(chute[chave], alvo[chave]) ? "parcial" : "diferente"
   });
   return [
     { campo: "Tipo", texto: chute.tipos.join(" e "), resultado: tipoIgual ? "igual" : emComum ? "parcial" : "diferente" },
     { campo: "Cor", texto: chute.cor, resultado: igualdade(chute.cor, alvo.cor) },
-    numero("Geração", "geracao", `${chute.geracao}ª`),
-    numero("Evolução", "estagio", `${chute.estagio}º`),
-    numero("Altura", "altura", decimal(chute.altura, "m")),
-    numero("Peso", "peso", decimal(chute.peso, "kg"))
+    numero("Geração", "geracao", `${chute.geracao}ª`, vizinho),
+    numero("Evolução", "estagio", `${chute.estagio}º`, vizinho),
+    numero("Altura", "altura", decimal(chute.altura, "m"), parecido),
+    numero("Peso", "peso", decimal(chute.peso, "kg"), parecido)
   ];
 }
 
