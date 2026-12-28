@@ -1,3 +1,4 @@
+import { criarMais18, jogarMais18, visaoMais18 } from "./mais18.js";
 import { criarMusica, jogarMusica, visaoMusica } from "./musica.js";
 import { criarPokemon, jogarPokemon, visaoPokemon } from "./pokemon.js";
 
@@ -6,7 +7,10 @@ import { criarPokemon, jogarPokemon, visaoPokemon } from "./pokemon.js";
 
 // Jogos que aparecem no site. O Stop está em desuso, mas o código continua aqui:
 // para ele voltar, acrescente "stop" no começo da lista.
+// A aba +18 também está em desuso e bloqueada: para liberar, acrescente "mais18" no fim.
 export const JOGOS_ATIVOS = ["forca", "pokemon", "musica", "artista"];
+// Estes não contam para o placar nem para a sequência, porque nem todo mundo tem acesso
+export const SEM_PLACAR = ["mais18"];
 
 // Stop
 export const TEMPO = 45;          // segundos
@@ -35,6 +39,7 @@ const musical = jogo => jogo === "musica" || jogo === "artista";
 export function criar(jogo, sorteio, agora) {
   if (jogo === "pokemon") return criarPokemon(sorteio);
   if (musical(jogo)) return criarMusica(jogo, sorteio);
+  if (jogo === "mais18") return criarMais18(sorteio);
   const { categoria, palavra } = sorteio;
   const base = { jogo, categoria, palavra, pontos: 0, fim: false, venceu: false };
   return jogo === "stop"
@@ -47,6 +52,7 @@ export function jogar(estado, acao, valor, agora) {
   if (estado.fim) return null;
   if (estado.jogo === "pokemon") return jogarPokemon(estado, acao, valor);
   if (musical(estado.jogo)) return jogarMusica(estado, acao, valor);
+  if (estado.jogo === "mais18") return jogarMais18(estado, acao, valor);
   return estado.jogo === "stop"
     ? jogarStop(estado, acao, valor, agora)
     : jogarForca(estado, acao, valor);
@@ -143,6 +149,7 @@ function jogarForca(e, acao, valor) {
 export function visao(e, agora) {
   if (e.jogo === "pokemon") return visaoPokemon(e);
   if (musical(e.jogo)) return visaoMusica(e);
+  if (e.jogo === "mais18") return visaoMais18(e);
   const apareceu = (letra, i) =>
     e.jogo === "stop" ? e.reveladas.includes(i) : e.chutadas.includes(normalizar(letra));
   const v = {

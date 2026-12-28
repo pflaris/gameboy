@@ -28,7 +28,26 @@ O treino e o modo difícil já funcionam. O modo Do dia avisa que falta conectar
 
 Se São Paulo não aparecer, escolha Washington (`us-east-1`) e troque `gru1` por `iad1` no `vercel.json`, para o jogo não ficar lento.
 
-### 4. Conferir
+### 4. Códigos da aba +18
+1. No projeto da Vercel, abra **Settings > Environment Variables**.
+2. Crie a variável `CODIGOS_18` e coloque as palavras separadas por vírgula, na ordem da sua lista numerada.
+3. Faça **Redeploy**, como no passo anterior.
+
+Não escreva as palavras em nenhum arquivo do GitHub. O site pede uma palavra pelo número, e o número muda a cada tentativa. Quem acerta fica liberado por 90 dias.
+
+### 5. Planilha dos personagens da aba +18 (opcional)
+Sem a planilha, vale a lista do `lib/personagens.js`.
+
+1. Com um Gmail pessoal, crie uma planilha em sheets.new.
+2. Abra **Extensões > Apps Script**, apague o que estiver lá e cole todo o `google/script-da-planilha.txt`. Salve.
+3. Escolha a função **prepararPlanilha** no topo e clique em **Executar**. O Google pede permissão para o seu próprio script: se avisar que o app não foi verificado, entre em **Avançado** e continue.
+4. Clique em **Implantar > Nova implantação**, escolha o tipo **App da Web**, em "Executar como" deixe **Eu** e em "Quem pode acessar" escolha **Qualquer pessoa**. Copie o endereço que termina em `/exec`.
+5. Volte à planilha, recarregue a página e abra o menu **Jogo > Ver senha**.
+6. Na Vercel, crie as variáveis `PLANILHA_URL` (o endereço) e `PLANILHA_SENHA` (a senha) e faça **Redeploy**.
+
+Depois disso, linhas novas aparecem no jogo em até 10 minutos. Linhas incompletas são puladas: o menu **Jogo > Conferir planilha** mostra quais. Não compartilhe a planilha nem a senha.
+
+### 6. Conferir
 Abra o link, entre com um nome, termine uma palavra e veja se os pontos aparecem no Placar. Depois é só mandar o link.
 
 ## Mudar o jogo
@@ -42,7 +61,9 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 | Pokémon: tentativas, silhueta e gerações sorteadas | começo de `public/pokemon.js` |
 | Artistas e músicas | `public/musicas.js` |
 | Música: tentativas e dicas | começo de `public/musica.js` |
+| Personagens da aba +18 (só inventados) | planilha do Google, ou `lib/personagens.js` sem ela |
 | Aviso de novidades (texto e data final) | `public/novidades.js` |
+| Cidade da aba Clima | começo de `public/clima.js` |
 | Cores e textos | `public/index.html` |
 
 ## Como funciona
@@ -54,8 +75,13 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 - No Pokémon, acertar de primeira vale 10 pontos, e cada erro tira 1. São 8 tentativas, e a silhueta aparece depois de 3 erros.
 - Quem entra ganha uma foto de gato sorteada na api.getcat.dev, sempre a mesma. A Vercel reduz a foto para o tamanho do ícone.
 - No computador, o placar fica fixo à direita e se atualiza a cada minuto. No celular, ele é uma aba.
+- A aba +18 não conta para o placar nem para a sequência.
 - As respostas do dia ficam no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
 - Quem esquecer o código não consegue recuperar o nome sozinho. Para liberar o nome, apague a chave `jogador:nome` (em minúsculas e sem acento) no painel da Upstash. A sequência se perde, mas os pontos ficam.
+
+## Trazer a aba +18 de volta
+
+Ela está em desuso e bloqueada: não aparece no site, e o servidor recusa códigos e jogadas. Para voltar, acrescente `"mais18"` na lista `JOGOS_ATIVOS`, no começo de `public/regras.js`. Os passos 4 e 5 da publicação só são necessários nesse caso.
 
 ## Trazer o Stop de volta
 
@@ -68,6 +94,8 @@ Parte das palavras vem do léxico pt-br, de Fernando Serboncini, o mesmo usado p
 Os dados e as imagens dos Pokémon vêm da PokéAPI (https://pokeapi.co). Os dados estão copiados em `public/pokedex.js`, como a própria API pede. As imagens carregam do repositório dela no GitHub.
 
 As fotos dos artistas vêm da Wikipédia e aparecem só no fim da partida, com link para a página. O jogo de música não toca trechos porque as regras do Spotify, da Deezer e da Apple não permitem usar áudio em jogos.
+
+O clima vem da Open-Meteo (https://open-meteo.com), grátis para sites sem fins comerciais, com o crédito na aba.
 
 As fotos de gato vêm da https://api.getcat.dev. A fonte é a Fredoka, com licença livre em `public/fonts/LICENCA-fredoka.txt`.
 

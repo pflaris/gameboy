@@ -2,11 +2,13 @@
 import { redis, redisJunto } from "../lib/banco.js";
 import { Aviso, hoje, lerCorpo, lerToken, ontem, resumo, rota, segundaDaSemana } from "../lib/comum.js";
 import { sortearGato } from "../lib/gato.js";
+import { obterPersonagens } from "../lib/planilha.js";
 import { pintarSilhueta } from "../lib/silhueta.js";
 import { ARTISTAS, MUSICAS } from "../public/musicas.js";
 import { PALAVRAS } from "../public/palavras.js";
 import { SORTEAVEIS, arte } from "../public/pokemon.js";
-import { JOGOS_ATIVOS, criar, jogar, visao } from "../public/regras.js";
+import { definirPersonagens } from "../public/mais18.js";
+import { JOGOS_ATIVOS, SEM_PLACAR, criar, jogar, visao } from "../public/regras.js";
 
 const DIA = 24 * 3600;
 
@@ -25,7 +27,7 @@ async function sorteioDoDia(dia, jogo) {
   const [pronto] = await redis(["GET", chave]);
   if (pronto) return JSON.parse(pronto);
 
-  const opcoes = OPCOES[jogo];
+  const opcoes = OPCOES[jogo] ?? await obterPersonagens();   // a aba +18 pode vir da planilha
   const marca = opcao => String(opcao.id ?? opcao.palavra);
   const jaSairam = opcoes === PALAVRAS ? "usadas" : `usados:${jogo}`;
 
@@ -71,6 +73,12 @@ export const POST = rota(async request => {
   const [id] = token ? await redis(["GET", `sessao:${token}`]) : [null];
   if (!id) throw new Aviso(401, "Entre com seu nome para jogar.", { sair: true });
 
+  if (jogo === "mais18") {
+    const [livre18] = await redis(["GET", `livre18:${id}`]);
+    if (!livre18) throw new Aviso(403, "Digite o código para liberar esta aba.", { travado: true });
+    definirPersonagens(await obterPersonagens());
+  }
+
   const dia = hoje();
   if (diaDaTela && diaDaTela !== dia) {
     throw new Aviso(409, "Virou o dia! Já tem desafio novo.", { virou: true });
@@ -106,7 +114,7 @@ export const POST = rota(async request => {
     const mudou = JSON.stringify(partida) !== antes || acao === "comecar";
     const gravarPartida = ["SET", chave, JSON.stringify(partida), "EX", 3 * DIA];
 
-    if (partida.fim && !jaTinhaAcabado) {
+    if (partida.fim && !jaTinhaAcabado && !SEM_PLACAR.includes(jogo)) {
       if (jogador.ultimoDia !== dia) {
         jogador.sequencia = jogador.ultimoDia === ontem(dia) ? jogador.sequencia + 1 : 1;
         jogador.ultimoDia = dia;

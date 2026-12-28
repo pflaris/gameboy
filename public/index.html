@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Palavra, Pokémon, música e artista novos todo dia. Jogue, mantenha sua sequência e suba no placar.">
 <meta name="theme-color" content="#cfe8dc">
-<title>Gameboy da Larinha</title>
+<title>Forca e Pokémon do dia</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-65 -65 130 130'><g fill='%23f3a9b8'><ellipse cy='-36' rx='17' ry='24'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(60)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(120)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(180)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(240)'/><ellipse cy='-36' rx='17' ry='24' transform='rotate(300)'/></g><circle r='19' fill='%23fbe3a6'/></svg>">
 <style>
   @font-face {
@@ -161,10 +161,39 @@
   #q-chutes .chute h2 { overflow-wrap: anywhere; }
   .sugestoes button { min-height: 48px; }
   .sugestoes small { display: block; font-weight: 400; }
+  .rosto { display: grid; place-items: center; width: 170px; height: 170px; margin: 18px auto; border-radius: 50%; background: #efeaf9; font: 600 4.5rem Fredoka, system-ui, sans-serif; color: #a8506a; }
+  .rosto .avatar { width: 100%; height: 100%; }
+  .rosto .avatar .coroa { top: -20px; left: -10px; width: 70px; height: 60px; }
+  .avatar .foto img { width: 100%; height: 100%; }
+  .sugestoes button > .avatar { width: 38px; height: 38px; }
   @media (max-width: 480px) {
+    .abas button:not(#aba-pokemon) { flex: 1 1 auto; }
     .abas { padding: 0 8px; gap: 4px; }
-    .abas button { padding: 12px 2px; font-size: .95rem; }
+    .abas button { padding: 12px 2px; font-size: .92rem; }
   }
+
+  @media (max-width: 370px) { .abas { padding: 0 4px; gap: 3px; } .abas button { padding: 12px 0; font-size: .82rem; } }
+
+  /* Clima */
+  .clima-cidade { margin: -8px 0 14px; font-size: 1.1rem; font-weight: 600; }
+  .clima-resumo { max-width: 34em; margin: 0 auto 18px; line-height: 1.5; }
+  .clima-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-bottom: 6px; font-size: .92rem; }
+  .clima-legenda span { display: inline-flex; align-items: center; gap: 7px; }
+  .clima-legenda i { width: 22px; }
+  .grafico { min-height: 250px; overflow: hidden; }
+  .grafico svg { display: block; }
+  .grafico text { font-size: 12px; fill: #625b6d; font-variant-numeric: tabular-nums; }
+  .grafico .valor { font-size: 15px; fill: #4a4453; paint-order: stroke; stroke: #fffaf5; stroke-width: 3px; }
+  .clima-nota { margin: 4px 0 18px; font-size: .9rem; }
+  .previsao { display: grid; margin: 0 0 14px; padding: 0; list-style: none; }
+  .previsao li { display: grid; grid-template-columns: 4.4em minmax(0, 1fr) auto; align-items: center; gap: 0 8px; padding: 9px 4px; border-top: 1px solid #ece6f3; text-align: left; font-variant-numeric: tabular-nums; }
+  .previsao li span:last-child { grid-area: 2 / 2; font-size: .85rem; }
+  .previsao b, .previsao .graus { grid-row: 1 / 3; white-space: nowrap; }
+  .previsao b::first-letter { text-transform: uppercase; }
+  summary { padding: 8px; font-weight: 600; cursor: pointer; }
+  .rolagem { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 3px; border-top: 1px solid #ece6f3; }
 
   /* Placar */
   .cartao { padding: 24px; background: #fffaf5; border-radius: 16px; text-align: center; }
@@ -211,13 +240,18 @@
   /* Quando o cartão do jogo tem espaço, a figura vai para o lado */
   @container (min-width: 600px) {
     #modos { max-width: 420px; margin-inline: auto; }
-    #entrada, #s-jogo, #s-espera { max-width: 460px; margin-inline: auto; }
+    #entrada, #trava18, #s-jogo, #s-espera { max-width: 460px; margin-inline: auto; }
     .corpo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 12px; }
     .corpo .flor { width: 200px; height: 200px; margin: 0; }
     .corpo .categoria { margin-top: 8px; font-size: 1.4rem; }
     .corpo .retrato { height: 220px; margin: 0; }
     .corpo .retrato img { height: 220px; }
     .corpo .disco { width: 200px; height: 200px; margin: 0; }
+    .corpo .rosto { width: 200px; height: 200px; margin: 0; }
+    .previsao { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .previsao li { display: flex; flex-direction: column; gap: 4px; padding: 10px 4px; border: 0; border-radius: 10px; background: #efeaf9; text-align: center; font-size: .92rem; }
+    .previsao li span:last-child { text-align: center; font-size: .85rem; }
+    .previsao .ceu { display: grid; place-content: center; min-height: 2.5em; line-height: 1.2; }
     .corpo .misterio { width: 190px; height: 190px; }
     .letra { flex-basis: 46px; height: 54px; line-height: 52px; font-size: 1.8rem; }
     .teclado { grid-template-columns: repeat(9, 1fr); }
@@ -266,6 +300,8 @@
     <button id="aba-forca" role="tab" aria-controls="painel-forca">Forca</button>
     <button id="aba-pokemon" role="tab" aria-controls="painel-pokemon">Pokémon</button>
     <button id="aba-musica" role="tab" aria-controls="painel-musica">Música</button>
+    <button id="aba-mais18" role="tab" aria-controls="painel-mais18">+18</button>
+    <button id="aba-clima" role="tab" aria-controls="painel-clima">Clima</button>
     <button id="aba-placar" role="tab" aria-controls="painel-placar">Placar</button>
   </div>
 
@@ -410,6 +446,48 @@
       </div>
       <div id="q-chutes"></div>
     </section>
+
+    <!-- +18: primeiro o código, depois o jogo -->
+    <section id="trava18" hidden>
+      <h1>SÓ COM CÓDIGO</h1>
+      <p class="nota">Esta aba é para maiores de 18 anos com a lista de códigos.</p>
+      <label for="x-codigo">Digite a palavra nº <strong id="x-numero">...</strong> da lista</label>
+      <input id="x-codigo" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <div class="botoes"><button id="x-liberar" class="principal">Liberar</button></div>
+      <p id="m-trava" class="mensagem" aria-live="polite"></p>
+    </section>
+    <section id="painel-mais18" role="tabpanel" aria-labelledby="aba-mais18" hidden>
+      <h1>QUEM É A FIGURA?</h1>
+      <div class="placar">
+        <span>Pontos: <span id="x-pontos">0</span></span>
+        <span>Tentativas: <span id="x-restam"></span></span>
+      </div>
+      <div class="corpo">
+        <div class="rosto" id="x-rosto">?</div>
+        <div>
+          <dl class="pistas" id="x-dicas"></dl>
+          <div id="x-busca">
+            <input id="x-palpite" aria-label="Nome do personagem" placeholder="Digite o nome da figura" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+            <div class="sugestoes" id="x-sugestoes"></div>
+          </div>
+          <p id="m-mais18" class="mensagem" aria-live="polite"></p>
+          <button id="x-proxima" class="principal largo" hidden></button>
+        </div>
+      </div>
+      <div class="nota" id="x-legenda">
+        <div class="legenda"><span class="igual">Igual ✓</span><span class="parcial">Quase ≈</span><span class="diferente">Não é</span></div>
+      </div>
+      <div id="x-chutes"></div>
+      <p class="nota">Personagens inventados. Os pontos desta aba não contam para o placar.</p>
+    </section>
+
+    <!-- CLIMA -->
+    <section id="painel-clima" role="tabpanel" aria-labelledby="aba-clima" hidden>
+      <h1>CLIMA</h1>
+      <p class="clima-cidade" id="clima-cidade"></p>
+      <div id="clima"></div>
+      <p class="nota">Dados da <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).</p>
+    </section>
   </main>
 
   <!-- PLACAR: aba no celular, coluna fixa no computador -->
@@ -427,9 +505,11 @@
 
 <script type="module">
   import { DIFICEIS, PALAVRAS } from "./palavras.js";
+  import { CIDADE, mostrarClima } from "./clima.js";
   import { NOVIDADES } from "./novidades.js";
   import { POKEDEX } from "./pokedex.js";
   import { SILHUETA_APOS, SORTEAVEIS, arte, miniatura } from "./pokemon.js";
+  import * as Mais18 from "./mais18.js";
   import { DICA_APOS, INICIAIS_APOS } from "./musica.js";
   import { ARTISTAS, GENEROS, MUSICAS } from "./musicas.js";
   import { JOGOS_ATIVOS, MAX_ERROS, criar, jogar, normalizar, visao } from "./regras.js";
@@ -444,10 +524,10 @@
     gravar: t => { try { t ? localStorage.setItem("stop-forca:token", t) : localStorage.removeItem("stop-forca:token"); } catch {} }
   };
 
-  const ABAS = ["stop", "forca", "pokemon", "musica", "placar"];
+  const ABAS = ["stop", "forca", "pokemon", "musica", "mais18", "clima", "placar"];
   // Música e artista são dois jogos na mesma aba
-  const PAINEL = { stop: "stop", forca: "forca", pokemon: "pokemon", musica: "musica", artista: "musica", placar: "placar" };
-  const PREFIXO = { stop: "s", forca: "f", pokemon: "k", musica: "q", artista: "q" };   // começo dos ids de cada jogo
+  const PAINEL = { stop: "stop", forca: "forca", pokemon: "pokemon", musica: "musica", artista: "musica", mais18: "mais18", clima: "clima", placar: "placar" };
+  const PREFIXO = { stop: "s", forca: "f", pokemon: "k", musica: "q", artista: "q", mais18: "x" };   // começo dos ids de cada jogo
 
   const largo = matchMedia("(min-width: 960px)");   // o mesmo corte do CSS
 
@@ -517,7 +597,7 @@
     return fogo;
   }
 
-  function criarAvatar({ nome, gato }, lider = false) {
+  function criarAvatar({ nome, gato }, lider = false, largura = 128) {
     const avatar = document.createElement("span"), foto = document.createElement("span"), inicial = document.createElement("span");
     avatar.className = "avatar";
     foto.className = "foto";
@@ -526,7 +606,7 @@
     foto.append(inicial);
     if (gato) {
       // A Vercel reduz a foto original, que é enorme (veja "images" no vercel.json)
-      const img = criarImagem(`/_vercel/image?url=${encodeURIComponent(gato)}&w=128&q=75`, "");
+      const img = criarImagem(`/_vercel/image?url=${encodeURIComponent(gato)}&w=${largura}&q=75`, "");
       img.onerror = () => img.remove();   // sem foto, fica a inicial
       foto.append(img);
     }
@@ -540,8 +620,11 @@
     memoria.gravar(null);
     partidas.dia = {};
     mensagens.dia = {};
+    personagens = [];
+    partidas.livre.mais18 = treinos.livre.mais18 = undefined;
     mostrarJogador(null);
   }
+  let personagens = [];   // da aba +18; chega do servidor depois do código
 
   let enviando = false;   // Enter duas vezes não gasta duas tentativas
 
@@ -564,6 +647,7 @@
         resposta = await chamar("jogar", { jogo, acao, valor, dia: acao === "ver" ? undefined : dia });
       } catch (falha) {
         if (falha.sair) { esquecerJogador(); return desenhar(); }
+        if (falha.travado) { personagens = []; return irPara("mais18", modo); }
         if (falha.virou) {
           partidas.dia = {}; mensagens.dia = {}; dia = null;
           await executar(jogo, m, "ver");
@@ -601,7 +685,7 @@
   function novoTreino(jogo) {
     const anterior = treinos[modo][jogo];
     const doGenero = x => !el("q-genero").value || x.genero === el("q-genero").value;
-    const lista = jogo === "pokemon" ? SORTEAVEIS
+    const lista = jogo === "pokemon" ? SORTEAVEIS : jogo === "mais18" ? personagens
       : jogo === "musica" ? MUSICAS.filter(doGenero) : jogo === "artista" ? ARTISTAS.filter(doGenero) : modo === "dificil" ? DIFICEIS : PALAVRAS;
     let sorteio;
     do sorteio = lista[Math.floor(Math.random() * lista.length)]; while (anterior && sorteio.palavra === anterior.palavra && sorteio.id === anterior.id);
@@ -611,41 +695,45 @@
     if (jogo === "forca") abrirCampo(false);
     if (jogo === "pokemon") buscaPokemon.limpar();
     if (PAINEL[jogo] === "musica") buscaMusica.limpar();
+    if (jogo === "mais18") buscaMais18.limpar();
     return agir("ver");
   }
 
   // ===== TELA =====
   function desenhar() {
     const noPlacar = aba === "placar";
+    const semJogo = noPlacar || aba === "clima";   // abas só para olhar
     for (const a of ABAS) {
       el("aba-" + a).setAttribute("aria-selected", a === PAINEL[aba]);
-      el("aba-" + a).hidden = a !== "placar" && !JOGOS_ATIVOS.includes(a);
+      el("aba-" + a).hidden = a !== "placar" && a !== "clima" && !JOGOS_ATIVOS.includes(a);
     }
     for (const m of ["dia", "livre", "dificil"]) el("modo-" + m).setAttribute("aria-pressed", m === modo);
     el("modo-dificil").hidden = aba !== "forca";   // o modo difícil é só da Forca
-    el("modos").hidden = noPlacar;
+    el("modos").hidden = semJogo;
     el("aba-placar").hidden = largo.matches;
     el("painel-placar").hidden = !noPlacar && !largo.matches;
     el("cartao").hidden = noPlacar;
 
-    const v = noPlacar ? null : partidas[modo][aba];
-    const pedirNome = !noPlacar && modo === "dia" && !token;
+    const v = semJogo ? null : partidas[modo][aba];
+    const pedirNome = !semJogo && (modo === "dia" || aba === "mais18") && !token;
+    const travado = aba === "mais18" && !pedirNome && personagens.length === 0;
+    el("trava18").hidden = !travado;
     el("entrada").hidden = !pedirNome;
-    el("falha").hidden = noPlacar || pedirNome || Boolean(v) || modo !== "dia" || !falhaAoCarregar;
+    el("falha").hidden = semJogo || pedirNome || travado || Boolean(v) || modo !== "dia" || !falhaAoCarregar;
     texto("m-falha", falhaAoCarregar ?? "");
-    for (const a of ABAS) if (a !== "placar") el("painel-" + a).hidden = pedirNome || PAINEL[aba] !== a || !v;
-    if (!v || pedirNome) return;
+    for (const a of ABAS) if (a !== "placar") el("painel-" + a).hidden = pedirNome || travado || PAINEL[aba] !== a || (!v && a !== "clima");
+    if (!v || pedirNome || travado) return;
 
     const nome = PREFIXO[aba];
     mostrarMensagem(PAINEL[aba], mensagens[modo][aba] ?? mensagemInicial(v));
     el(nome + "-proxima").hidden = !v.fim;
-    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino" : { pokemon: "Próximo Pokémon", musica: "Próxima música", artista: "Próximo artista" }[aba] ?? "Próxima palavra");
+    texto(nome + "-proxima", modo === "dia" ? "Continuar no treino" : { pokemon: "Próximo Pokémon", musica: "Próxima música", artista: "Próximo artista", mais18: "Próximo personagem" }[aba] ?? "Próxima palavra");
     texto(nome + "-pontos", modo === "dia" ? v.pontos ?? 0 : pontosTreino[modo] + (v.fim ? 0 : v.pontos ?? 0));
-    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon, musica: desenharMusica, artista: desenharMusica })[aba](v);
+    ({ stop: desenharStop, forca: desenharForca, pokemon: desenharPokemon, musica: desenharMusica, artista: desenharMusica, mais18: desenharMais18 })[aba](v);
   }
 
   function mensagemInicial(v) {
-    if (PREFIXO[aba] === "k" || PREFIXO[aba] === "q") {
+    if ("kqx".includes(PREFIXO[aba])) {
       if (!v.fim) return null;
       return { texto: `Você já jogou hoje: era ${v.resposta.nome}. Amanhã tem outro!`, classe: v.venceu ? "certo" : "" };
     }
@@ -844,19 +932,11 @@
     el("q-palpite").setAttribute("aria-label", el("q-palpite").placeholder);
 
     // As dicas vão abrindo conforme os erros
-    const dica = (campo, valor, falta) => {
-      const linha = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
-      dt.textContent = campo;
-      dd.textContent = valor ?? `depois de ${falta} erros`;
-      if (valor === null) linha.className = "fechada";
-      linha.append(dt, dd);
-      return linha;
-    };
     el("q-dicas").hidden = v.fim;
     el("q-dicas").replaceChildren(
-      dica("Gênero", v.genero),
-      dica("Iniciais", v.iniciais, INICIAIS_APOS),
-      dica(musica ? "Quem canta" : "Uma música", v.dica, DICA_APOS));
+      criarPista("Gênero", v.genero),
+      criarPista("Iniciais", v.iniciais, INICIAIS_APOS),
+      criarPista(musica ? "Quem canta" : "Uma música", v.dica, DICA_APOS));
 
     const r = v.resposta;
     el("q-resposta").hidden = !r;
@@ -899,7 +979,72 @@
     return certa ? { src: certa.thumbnail.source, pagina: certa.fullurl } : null;
   }
 
-  // ----- Partes que Pokémon, música e artista usam juntas -----
+  // ----- Aba +18 -----
+  const buscaMais18 = criarBusca({
+    letra: "x", jogo: () => "mais18", onde: "mais18",
+    lista: () => personagens,
+    desenhar: p => [criarAvatar(p), p.nome],
+    vazio: "Digite um nome para procurar.", naoAchei: "Não tem ninguém com esse nome."
+  });
+
+  // Sem código, pergunta ao servidor qual palavra ele quer; com código, confere
+  let liberando = false;
+  async function liberar(codigo) {
+    if (liberando) return;
+    liberando = true;
+    el("x-liberar").disabled = true;
+    try {
+      const r = await chamar("liberar", { codigo });
+      el("x-codigo").value = "";
+      mostrarMensagem("trava", null);
+      if (r.liberado) {
+        personagens = r.personagens;
+        Mais18.definirPersonagens(personagens);
+        if (aba === "mais18") irPara("mais18", modo);
+      } else {
+        texto("x-numero", r.numero);
+        if (r.errou) mostrarMensagem("trava", { texto: "Não é essa. Agora o site quer outra palavra!", classe: "errado" });
+      }
+    } catch (falha) {
+      if (falha.sair) { esquecerJogador(); desenhar(); }
+      else mostrarMensagem("trava", { texto: falha.erro ?? "Algo deu errado. Tente de novo.", classe: "errado" });
+    }
+    el("x-liberar").disabled = false;
+    liberando = false;
+  }
+  function tentarCodigo() {
+    const codigo = el("x-codigo").value.trim();
+    if (!codigo) return mostrarMensagem("trava", { texto: "Digite a palavra primeiro.", classe: "errado" });
+    liberar(codigo);
+  }
+
+  // Uma linha de dica; "null" quer dizer que ela ainda não abriu
+  function criarPista(campo, valor, falta) {
+    const linha = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = campo;
+    dd.textContent = valor ?? `depois de ${falta} erros`;
+    if (valor === null) linha.className = "fechada";
+    linha.append(dt, dd);
+    return linha;
+  }
+
+  let rostoAtual = null;
+  function desenharMais18(v) {
+    texto("x-restam", v.restam);
+    el("x-busca").hidden = v.fim;
+    el("x-legenda").hidden = v.chutes.length === 0;
+    el("x-dicas").replaceChildren(
+      ...(v.resposta ? [criarPista("Quem é", v.resposta.nome)] : []),
+      criarPista("Frase típica", v.frase, Mais18.FRASE_APOS),
+      ...(v.resposta ? [] : [criarPista("Iniciais", v.iniciais, Mais18.INICIAIS_APOS)]));
+    if (rostoAtual !== (v.resposta?.nome ?? "")) {
+      rostoAtual = v.resposta?.nome ?? "";
+      el("x-rosto").replaceChildren(v.resposta ? criarAvatar(v.resposta, v.venceu, 384) : "?");
+    }
+    desenharChutes("x-chutes", v.chutes, c => criarAvatar(c));
+  }
+
+  // ----- Partes que Pokémon, música, artista e +18 usam juntas -----
   // Um cartão por palpite, com o mais novo em cima
   function desenharChutes(id, chutes, imagem) {
     el(id).replaceChildren(...chutes.map(c => {
@@ -1054,9 +1199,15 @@
     el("s-palpite").value = "";
     buscaPokemon.limpar();
     buscaMusica.limpar();
+    buscaMais18.limpar();
     el("f-caindo").replaceChildren();
 
     if (aba === "placar") { desenhar(); return carregarPlacar(); }
+    if (aba === "clima") { desenhar(); return mostrarClima(el("clima")); }
+    if (aba === "mais18" && personagens.length === 0) {
+      desenhar();
+      return token ? liberar() : undefined;
+    }
     if (modo !== "dia") {
       if (aba === "stop") partidas.livre.stop ??= { esperando: true };
       else if (!treinos[modo][aba]) return novoTreino(aba);
@@ -1113,6 +1264,9 @@
   aoTeclarEnter("f-palpite", () => enviarPalpite("f-palpite"));
   el("f-proxima").addEventListener("click", () => modo === "dia" ? irPara("forca", "livre") : novoTreino("forca"));
 
+  el("x-proxima").addEventListener("click", () => modo === "dia" ? irPara("mais18", "livre") : novoTreino("mais18"));
+  el("x-liberar").addEventListener("click", tentarCodigo);
+  aoTeclarEnter("x-codigo", tentarCodigo);
   el("k-proxima").addEventListener("click", () => modo === "dia" ? irPara("pokemon", "livre") : novoTreino("pokemon"));
 
   // Teclado físico na Forca
@@ -1126,7 +1280,8 @@
   // Quem deixou a página aberta de um dia para o outro recebe a palavra nova
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (modo === "dia" && token && aba !== "placar") agir("ver");
+    const travado = aba === "mais18" && personagens.length === 0;
+    if (modo === "dia" && token && PREFIXO[aba] && !travado) agir("ver");
     atualizarPlacar();
   });
 
@@ -1151,6 +1306,7 @@
     try { localStorage.setItem("stop-forca:novidades", NOVIDADES.id); } catch {}
   });
   mostrarNovidades();
+  texto("clima-cidade", CIDADE.nome);
 
   // Mudou de tamanho (girou o tablet, redimensionou a janela)
   largo.addEventListener("change", () => { irPara(aba, modo); atualizarPlacar(); });

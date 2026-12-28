@@ -54,6 +54,7 @@ const comandos = {
 
 process.env.KV_REST_API_URL = `http://localhost:${PORTA}/_banco`;
 process.env.KV_REST_API_TOKEN = "local";
+process.env.CODIGOS_18 ??= "teste1,teste2,teste3";   // só para o teste local
 
 const TIPOS = { woff2: "font/woff2", html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8" };
 
@@ -69,7 +70,7 @@ createServer(async (req, res) => {
       return res.setHeader("Content-Type", "application/json").end(JSON.stringify(lista));
     }
 
-    const api = url.pathname.match(/^\/api\/(entrar|jogar|placar)$/);
+    const api = url.pathname.match(/^\/api\/(entrar|jogar|placar|liberar)$/);
     if (api) {
       const modulo = await import(`./api/${api[1]}.js`);
       if (!modulo[req.method]) return res.writeHead(405).end();

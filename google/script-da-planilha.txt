@@ -1,0 +1,122 @@
+// Script da planilha de personagens da aba +18.
+// Cole tudo no Apps Script da planilha e rode "prepararPlanilha" uma vez.
+// Use só personagens inventados: tudo o que estiver aqui aparece no jogo.
+
+const ABA = "Personagens";
+const COLUNAS = ["Nome", "Gênero", "Legal", "Calvo", "Bebida", "Tipo", "Vibe", "Frase", "Gato"];
+const OBRIGATORIAS = 8;   // "Gato" pode ficar vazio
+
+// Opções que aparecem na setinha de cada coluna (dá para digitar outras)
+const OPCOES = {
+  "Gênero": ["Homem", "Mulher"],
+  "Legal": ["Sim", "Não", "Não sei"],
+  "Calvo": ["Sim", "Não"],
+  "Bebida": ["Água", "Café", "Cerveja", "Chá", "Energético", "Gin", "Refrigerante", "Vinho"],
+  "Tipo": ["Hétero top", "Nerdola3000", "Normie", "Ouve rap de anime", "Toma bomba", "Usa muito twt"],
+  "Vibe": ["Gente boa", "Fofo", "Fofa", "Meh", "Tadinho", "Tadinha", "Desgraçado", "Desgraçada", "Desgraçado plus", "Desgraçada plus"]
+};
+
+const EXEMPLOS = [
+  ["Cleitinho do Whey", "Homem", "Não sei", "Não", "Energético", "Toma bomba", "Meh", "\"Já bateu a proteína hoje?\"", 100],
+  ["Dona Neide do RH", "Mulher", "Sim", "Não", "Café", "Normie", "Fofa", "\"Passa aqui que tem bolo.\"", 101],
+  ["Otávio Planilha", "Homem", "Não", "Sim", "Café", "Nerdola3000", "Tadinho", "\"Isso dá pra resolver com um PROCV.\"", 102],
+  ["Naruto da Contabilidade", "Homem", "Sim", "Não", "Energético", "Ouve rap de anime", "Gente boa", "\"Escuta esse aqui, é do vilão.\"", 103],
+  ["Tonhão Camarote", "Homem", "Sim", "Sim", "Cerveja", "Hétero top", "Gente boa", "\"O open bar é por minha conta.\"", 104],
+  ["Jurema Indireta", "Mulher", "Não", "Não", "Vinho", "Usa muito twt", "Desgraçada", "\"Não vou citar nomes, mas a pessoa sabe.\"", 105],
+  ["Seu Osvaldo Corneteiro", "Homem", "Não", "Sim", "Cerveja", "Normie", "Desgraçado plus", "\"No meu tempo isso não era assim.\"", 106],
+  ["Kelly Cristal", "Mulher", "Sim", "Não", "Gin", "Hétero top", "Gente boa", "\"Vamos? Eu já tô pronta.\"", 107],
+  ["Wanderson Supino", "Homem", "Não", "Sim", "Água", "Toma bomba", "Desgraçado", "\"Hoje não posso, é dia de peito.\"", 108],
+  ["Bia Print", "Mulher", "Não sei", "Não", "Refrigerante", "Usa muito twt", "Meh", "\"Eu tenho o print.\"", 109],
+  ["Everaldo Bitcoin", "Homem", "Não", "Não", "Energético", "Nerdola3000", "Desgraçado plus", "\"Você ainda deixa dinheiro no banco?\"", 110],
+  ["Tia Lurdes do Zap", "Mulher", "Sim", "Não", "Chá", "Normie", "Fofa", "\"Encaminhada com frequência.\"", 111],
+  ["Gilson Karaokê", "Homem", "Sim", "Sim", "Cerveja", "Normie", "Gente boa", "\"Coloca Evidências de novo!\"", 112],
+  ["Priscila Signos", "Mulher", "Não sei", "Não", "Vinho", "Usa muito twt", "Tadinha", "\"Isso é muito coisa de escorpião.\"", 113],
+  ["Jefinho Setup", "Homem", "Sim", "Não", "Refrigerante", "Nerdola3000", "Gente boa", "\"São só mais dois monitores.\"", 114],
+  ["Sheila Crossfit", "Mulher", "Não sei", "Não", "Água", "Toma bomba", "Gente boa", "\"Já te falei do meu box?\"", 115],
+  ["Astolfo Reunião", "Homem", "Não", "Sim", "Café", "Normie", "Meh", "\"Só mais um pontinho rápido.\"", 116],
+  ["Marlene Fofoca", "Mulher", "Sim", "Não", "Café", "Normie", "Desgraçada", "\"Você não ouviu isso de mim.\"", 117],
+  ["Dudu Abertura", "Homem", "Sim", "Não", "Refrigerante", "Ouve rap de anime", "Fofo", "\"Não pula a abertura!\"", 118],
+  ["Valdemar Churrasco", "Homem", "Sim", "Sim", "Cerveja", "Hétero top", "Fofo", "\"Ninguém mexe na minha grelha.\"", 119],
+  ["Jéssica Textão", "Mulher", "Não", "Não", "Chá", "Usa muito twt", "Desgraçada plus", "\"Segue o fio.\"", 120],
+  ["Robson Rebaixado", "Homem", "Não", "Não", "Energético", "Hétero top", "Desgraçado", "\"Escuta o ronco desse motor.\"", 121],
+  ["Ivone Planta", "Mulher", "Sim", "Não", "Chá", "Nerdola3000", "Fofa", "\"Conversa com ela que ela cresce.\"", 122],
+  ["Tadeu Dieta", "Homem", "Não sei", "Sim", "Água", "Normie", "Tadinho", "\"Segunda-feira eu começo.\"", 123],
+  ["Kauã Senpai", "Homem", "Não", "Não", "Energético", "Ouve rap de anime", "Tadinho", "\"O mangá é melhor.\"", 124],
+  ["Suzana Happy Hour", "Mulher", "Sim", "Não", "Gin", "Normie", "Gente boa", "\"É só uma, prometo.\"", 125],
+  ["Norberto Coach", "Homem", "Não", "Sim", "Água", "Hétero top", "Desgraçado plus", "\"Enquanto eles dormem, eu acordo.\"", 126],
+  ["Lívia Cosplay", "Mulher", "Sim", "Não", "Refrigerante", "Ouve rap de anime", "Fofa", "\"A peruca foi mais cara que a passagem.\"", 127],
+  ["Zeca Polêmica", "Homem", "Não sei", "Não", "Cerveja", "Usa muito twt", "Desgraçado", "\"Vou falar e sair correndo.\"", 128],
+  ["Creusa Marombeira", "Mulher", "Não", "Não", "Energético", "Toma bomba", "Desgraçada plus", "\"Vai usar esse aparelho?\"", 129]
+];
+
+// Cria a aba, as colunas e a senha. Pode rodar de novo sem perder nada.
+function prepararPlanilha() {
+  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  let aba = planilha.getSheetByName(ABA);
+  if (!aba) {
+    aba = planilha.insertSheet(ABA, 0);
+    aba.getRange(1, 1, 1, COLUNAS.length).setValues([COLUNAS])
+      .setFontWeight("bold").setBackground("#f8c1cc");
+    aba.getRange(2, 1, EXEMPLOS.length, COLUNAS.length).setValues(EXEMPLOS);
+    aba.setFrozenRows(1);
+    COLUNAS.forEach((coluna, i) => {
+      if (!OPCOES[coluna]) return;
+      const regra = SpreadsheetApp.newDataValidation()
+        .requireValueInList(OPCOES[coluna], true).setAllowInvalid(true).build();
+      aba.getRange(2, i + 1, 200, 1).setDataValidation(regra);
+    });
+    aba.autoResizeColumns(1, COLUNAS.length);
+  }
+  const guardado = PropertiesService.getScriptProperties();
+  if (!guardado.getProperty("SENHA")) {
+    guardado.setProperty("SENHA", Utilities.getUuid().replace(/-/g, ""));
+  }
+  Logger.log("Pronto! A senha do jogo é: " + guardado.getProperty("SENHA"));
+}
+
+// Menu "Jogo" dentro da planilha
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu("Jogo")
+    .addItem("Conferir planilha", "conferir")
+    .addItem("Ver senha", "verSenha")
+    .addToUi();
+}
+
+function verSenha() {
+  const senha = PropertiesService.getScriptProperties().getProperty("SENHA");
+  SpreadsheetApp.getUi().alert(senha ? "Senha do jogo: " + senha : "Rode prepararPlanilha primeiro.");
+}
+
+function conferir() {
+  const { linhas, incompletas } = lerLinhas();
+  SpreadsheetApp.getUi().alert(linhas.length + " personagens prontos para o jogo." +
+    (incompletas.length ? "\n\nFalta preencher algo nas linhas: " + incompletas.join(", ") : ""));
+}
+
+function lerLinhas() {
+  const aba = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  const linhas = [], incompletas = [];
+  aba.getDataRange().getDisplayValues().slice(1).forEach((valores, i) => {
+    const v = valores.slice(0, COLUNAS.length).map(x => x.trim());
+    if (v.every(x => !x)) return;
+    if (v.slice(0, OBRIGATORIAS).some(x => !x)) return incompletas.push(i + 2);
+    const [nome, genero, legal, calvo, bebida, tipo, vibe, frase, gato] = v;
+    linhas.push({ nome, genero, legal, calvo, bebida, tipo, vibe, frase, gato });
+  });
+  return { linhas, incompletas };
+}
+
+// O site do jogo chama aqui e só recebe a lista com a senha certa
+function doPost(e) {
+  let resposta;
+  try {
+    const senha = PropertiesService.getScriptProperties().getProperty("SENHA");
+    const pedido = JSON.parse(e.postData.contents);
+    resposta = senha && pedido.senha === senha
+      ? { personagens: lerLinhas().linhas } : { erro: "senha errada" };
+  } catch (erro) {
+    resposta = { erro: "pedido inválido" };
+  }
+  return ContentService.createTextOutput(JSON.stringify(resposta))
+    .setMimeType(ContentService.MimeType.JSON);
+}
