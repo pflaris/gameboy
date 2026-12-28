@@ -1,6 +1,6 @@
-# Stop e Forca
+# Forca e Pokémon do dia
 
-Uma palavra nova por dia em cada jogo, com nome, sequência de dias e placar.
+Uma palavra e um Pokémon novos por dia, com nome, sequência de dias e placar.
 
 ## Publicar
 
@@ -18,7 +18,7 @@ O `package.json` precisa aparecer logo na primeira página do repositório, e n�
 1. Entre em vercel.com com a sua conta do GitHub, no plano Hobby (grátis).
 2. Clique em **Add New > Project**, escolha o `stop-forca` e clique em **Deploy**. Não precisa mudar nenhuma opção.
 
-O treino livre já funciona. A palavra do dia avisa que falta conectar o banco.
+O treino e o modo difícil já funcionam. O modo Do dia avisa que falta conectar o banco.
 
 ### 3. Conectar o banco
 1. No projeto, abra **Storage**, escolha **Upstash** e depois **Redis**.
@@ -38,16 +38,31 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 | O que mudar | Onde |
 |---|---|
 | Palavras e categorias | `public/palavras.js` |
-| Tempo, tentativas, pontos, pétalas | começo de `public/regras.js` |
+| Pontos, pétalas, palpite inteiro | começo de `public/regras.js` |
+| Pokémon: tentativas, silhueta e gerações sorteadas | começo de `public/pokemon.js` |
 | Cores e textos | `public/index.html` |
 
 ## Como funciona
 
 - O dia vira à meia-noite de Brasília.
-- A sequência aumenta quando a pessoa termina pelo menos um dos dois jogos do dia, ganhando ou perdendo. Se ela pular um dia, volta para o começo.
+- A sequência aumenta quando a pessoa termina a palavra ou o Pokémon do dia, ganhando ou perdendo. Se ela pular um dia, volta para o começo.
+- O treino e o modo difícil não contam para o placar. No difícil, a palavra aparece sem categoria.
 - Os pontos entram no placar quando a partida termina. O placar da semana recomeça na segunda-feira.
-- A palavra do dia fica no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
+- No Pokémon, acertar de primeira vale 10 pontos, e cada erro tira 1. São 8 tentativas, e a silhueta aparece depois de 3 erros.
+- As respostas do dia ficam no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
 - Quem esquecer o código não consegue recuperar o nome sozinho. Para liberar o nome, apague a chave `jogador:nome` (em minúsculas e sem acento) no painel da Upstash. A sequência se perde, mas os pontos ficam.
+
+## Trazer o Stop de volta
+
+O Stop está em desuso, mas o código continua no projeto. Para ele voltar, troque a linha no começo de `public/regras.js` por:
+
+`export const JOGOS_ATIVOS = ["stop", "forca", "pokemon"];`
+
+## Créditos
+
+Parte das palavras vem do léxico pt-br, de Fernando Serboncini, o mesmo usado pelo Termo. A licença MIT está em `LICENCA-lexico.txt`; mantenha esse arquivo no projeto.
+
+Os dados e as imagens dos Pokémon vêm da PokéAPI (https://pokeapi.co). Os dados estão copiados em `public/pokedex.js`, como a própria API pede. As imagens carregam do repositório dela no GitHub.
 
 ## Testar no computador (opcional)
 

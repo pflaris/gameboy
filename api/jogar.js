@@ -1,35 +1,59 @@
-// Palavra do dia. A palavra fica só no servidor, que confere cada jogada.
+// Desafios do dia. A resposta fica só no servidor, que confere cada jogada.
 import { redis, redisJunto } from "../lib/banco.js";
 import { Aviso, hoje, lerCorpo, lerToken, ontem, resumo, rota, segundaDaSemana } from "../lib/comum.js";
+import { pintarSilhueta } from "../lib/silhueta.js";
 import { PALAVRAS } from "../public/palavras.js";
-import { criar, jogar, visao } from "../public/regras.js";
+import { SORTEAVEIS, arte } from "../public/pokemon.js";
+import { JOGOS_ATIVOS, criar, jogar, visao } from "../public/regras.js";
 
 const DIA = 24 * 3600;
 
-// Na primeira partida do dia, sorteia uma palavra que ainda não saiu
-async function palavraDoDia(dia, jogo) {
+// Na primeira partida do dia, sorteia uma palavra (ou um Pokémon) que ainda não saiu
+async function sorteioDoDia(dia, jogo) {
   const chave = `palavra:${dia}:${jogo}`;
-  const [pronta] = await redis(["GET", chave]);
-  if (pronta) return JSON.parse(pronta);
+  const [pronto] = await redis(["GET", chave]);
+  if (pronto) return JSON.parse(pronto);
 
-  const [usadas] = await redis(["SMEMBERS", "usadas"]);
-  let livres = PALAVRAS.filter(p => !usadas.includes(p.palavra));
+  const pokemon = jogo === "pokemon";
+  const opcoes = pokemon ? SORTEAVEIS.map(({ id }) => ({ id })) : PALAVRAS;
+  const marca = opcao => String(pokemon ? opcao.id : opcao.palavra);
+  const jaSairam = pokemon ? "usados:pokemon" : "usadas";
+
+  const [usadas] = await redis(["SMEMBERS", jaSairam]);
+  let livres = opcoes.filter(o => !usadas.includes(marca(o)));
   if (livres.length === 0) {
-    await redis(["DEL", "usadas"]);
-    livres = PALAVRAS;
+    await redis(["DEL", jaSairam]);
+    livres = opcoes;
   }
   const sorteio = livres[Math.floor(Math.random() * livres.length)];
   // Se duas pessoas chegarem juntas, vale a primeira gravação
   const [, valendo] = await redis(
     ["SET", chave, JSON.stringify(sorteio), "NX", "EX", 3 * DIA], ["GET", chave]);
-  const palavra = JSON.parse(valendo);
-  await redis(["SADD", "usadas", palavra.palavra]);
-  return palavra;
+  await redis(["SADD", jaSairam, marca(JSON.parse(valendo))]);
+  return JSON.parse(valendo);
+}
+
+// A silhueta do dia é feita uma vez só e fica guardada no banco
+async function silhuetaDoDia(dia, id) {
+  const chave = `silhueta:${dia}`;
+  const [pronta] = await redis(["GET", chave]);
+  if (pronta) return pronta;
+  try {
+    const resposta = await fetch(arte(id), { signal: AbortSignal.timeout(5000) });
+    if (!resposta.ok) throw new Error(`imagem ${resposta.status}`);
+    const png = pintarSilhueta(Buffer.from(await resposta.arrayBuffer()));
+    const imagem = "data:image/png;base64," + png.toString("base64");
+    await redis(["SET", chave, imagem, "EX", 3 * DIA]);
+    return imagem;
+  } catch (erro) {
+    console.error(erro);   // sem a imagem, o jogo continua com as outras dicas
+    return null;
+  }
 }
 
 export const POST = rota(async request => {
   const { jogo, acao, valor, dia: diaDaTela } = await lerCorpo(request);
-  if (jogo !== "stop" && jogo !== "forca") throw new Aviso(400, "Jogo inválido.");
+  if (!JOGOS_ATIVOS.includes(jogo)) throw new Aviso(400, "Jogo inválido.");
 
   const token = lerToken(request);
   const [id] = token ? await redis(["GET", `sessao:${token}`]) : [null];
@@ -37,7 +61,7 @@ export const POST = rota(async request => {
 
   const dia = hoje();
   if (diaDaTela && diaDaTela !== dia) {
-    throw new Aviso(409, "Virou o dia! Já tem palavra nova.", { virou: true });
+    throw new Aviso(409, "Virou o dia! Já tem desafio novo.", { virou: true });
   }
 
   // Uma jogada por vez, para ninguém pontuar duas vezes com pedidos juntos
@@ -57,7 +81,7 @@ export const POST = rota(async request => {
       if (jogo === "stop" && acao !== "comecar") {
         return { dia, jogador: resumo(jogador, dia), partida: { jogo, esperando: true } };
       }
-      partida = criar(jogo, await palavraDoDia(dia, jogo), agora);
+      partida = criar(jogo, await sorteioDoDia(dia, jogo), agora);
     }
 
     const jaTinhaAcabado = partida.fim;
@@ -82,7 +106,9 @@ export const POST = rota(async request => {
       await redis(gravarPartida);
     }
 
-    return { dia, jogador: resumo(jogador, dia), partida: visao(partida, agora), mensagem };
+    const tela = visao(partida, agora);
+    if (tela.silhueta) tela.imagem = await silhuetaDoDia(dia, partida.id);
+    return { dia, jogador: resumo(jogador, dia), partida: tela, mensagem };
   } finally {
     await redis(["DEL", trava]);
   }

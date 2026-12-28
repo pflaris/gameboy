@@ -1,5 +1,11 @@
-// Regras dos dois jogos. O mesmo arquivo é usado pelo servidor (palavra do dia)
+import { criarPokemon, jogarPokemon, visaoPokemon } from "./pokemon.js";
+
+// Regras dos jogos (as do Pokémon ficam no pokemon.js). O mesmo arquivo é usado pelo servidor (palavra do dia)
 // e pelo navegador (treino livre), então mudar aqui muda nos dois.
+
+// Jogos que aparecem no site. O Stop está em desuso, mas o código continua aqui:
+// para ele voltar, troque por ["stop", "forca", "pokemon"].
+export const JOGOS_ATIVOS = ["forca", "pokemon"];
 
 // Stop
 export const TEMPO = 45;          // segundos
@@ -23,7 +29,9 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const certo = texto => ({ texto, classe: "certo" });
 const errado = (texto, extra) => ({ texto, classe: "errado", ...extra });
 
-export function criar(jogo, { categoria, palavra }, agora) {
+export function criar(jogo, sorteio, agora) {
+  if (jogo === "pokemon") return criarPokemon(sorteio);
+  const { categoria, palavra } = sorteio;
   const base = { jogo, categoria, palavra, pontos: 0, fim: false, venceu: false };
   return jogo === "stop"
     ? { ...base, reveladas: [0], tentativas: TENTATIVAS, valor: PONTOS_ACERTO, inicio: agora }
@@ -33,6 +41,7 @@ export function criar(jogo, { categoria, palavra }, agora) {
 // Aplica uma jogada no estado e devolve a mensagem para mostrar
 export function jogar(estado, acao, valor, agora) {
   if (estado.fim) return null;
+  if (estado.jogo === "pokemon") return jogarPokemon(estado, acao, valor);
   return estado.jogo === "stop"
     ? jogarStop(estado, acao, valor, agora)
     : jogarForca(estado, acao, valor);
@@ -127,6 +136,7 @@ function jogarForca(e, acao, valor) {
 
 // O que a tela pode saber: a palavra só vai inteira quando a rodada acaba
 export function visao(e, agora) {
+  if (e.jogo === "pokemon") return visaoPokemon(e);
   const apareceu = (letra, i) =>
     e.jogo === "stop" ? e.reveladas.includes(i) : e.chutadas.includes(normalizar(letra));
   const v = {
