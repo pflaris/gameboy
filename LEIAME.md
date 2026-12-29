@@ -82,7 +82,7 @@ Edite o arquivo no GitHub e salve. A Vercel atualiza o site sozinha.
 - No computador, o placar fica fixo à direita e se atualiza a cada minuto. No celular, ele abre pelo botão de baixo.
 - A aba +18 não conta para o placar nem para a sequência.
 - As respostas do dia ficam no servidor, que confere cada jogada. Recarregar a página não dá outra chance.
-- Quem esquecer o código não consegue recuperar o nome sozinho. Para liberar o nome, apague a chave `jogador:nome` (em minúsculas e sem acento) no painel da Upstash. A sequência se perde, mas os pontos ficam.
+- Quem esquecer o código precisa de um reset. Na aba CLI da Upstash, rode `SET resetar:nome 1 EX 3600` (nome em minúsculas e sem acento). Na próxima hora, a pessoa entra com o mesmo nome e um código novo. Pontos, sequência e gato continuam.
 
 ## Trazer a aba +18 de volta
 

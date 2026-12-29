@@ -30,9 +30,27 @@ export const POST = rota(async request => {
   // NX: só grava se o nome estiver livre
   const [criou, salvo, erradas] = await redis(
     ["SET", chave, JSON.stringify(novo), "NX"], ["GET", chave], ["GET", falhas]);
-  const jogador = JSON.parse(salvo);
+  let jogador = JSON.parse(salvo);
 
+  // Reset feito no painel da Upstash (SET resetar:nome 1 EX 3600): o código digitado
+  // agora vira o novo, e pontos, sequência e gato continuam. DEL devolve 1 só uma vez.
+  let resetou = false;
   if (!criou) {
+    const [pedido] = await redis(["GET", `resetar:${id}`]);
+    if (pedido) {
+      const [livre] = await redis(["SET", `trava:${id}`, "1", "NX", "EX", 10]);
+      if (!livre) throw new Aviso(429, "Tente de novo em alguns segundos.");
+      const [atual, meu] = await redis(["GET", chave], ["DEL", `resetar:${id}`]);
+      if (meu) {
+        jogador = { ...JSON.parse(atual), sal: novo.sal, codigo: novo.codigo };
+        await redis(["SET", chave, JSON.stringify(jogador)]);
+        resetou = true;
+      }
+      await redis(["DEL", `trava:${id}`]);
+    }
+  }
+
+  if (!criou && !resetou) {
     if (Number(erradas) >= MAX_FALHAS) {
       throw new Aviso(429, "Muitas tentativas com esse nome. Espere 15 minutos.");
     }

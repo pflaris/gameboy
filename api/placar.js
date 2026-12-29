@@ -17,12 +17,14 @@ export const GET = rota(async request => {
   const [jogadores, posicao] = await redis(
     ["MGET", ...ids.map(id => `jogador:${id}`)], ["ZREVRANK", chave, eu || "-"]);
 
-  const linhas = ids.map((id, i) => {
+  // Quem foi apagado do banco é pulado, para o placar não parar
+  const linhas = ids.flatMap((id, i) => {
+    if (!jogadores[i]) return [];
     const jogador = JSON.parse(jogadores[i]);
-    return {
+    return [{
       nome: jogador.nome, gato: jogador.gato ?? null, pontos: Number(lista[i * 2 + 1]),
       sequencia: sequenciaAtual(jogador, dia), eu: id === eu
-    };
+    }];
   });
   // Empate de pontos divide a mesma posição
   linhas.forEach((l, i) => {
